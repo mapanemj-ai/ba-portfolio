@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MJ Mapane — Portfolio of Evidence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+
+  <style>
+    /* ====== THEME VARIABLES ====== */
+    :root {
+      --navy:    #0B1D3A;
+      --gold:    #C9973A;
+      --gold-lt: #E8C07A;
+      --cream:   #F7F4EE;
+      --white:   #FFFFFF;
+      --border:  #DDD8CE;
+      --text:    #2C2C2C;
+      --muted:   #7A7570;
+      --danger:  #C0392B;
+      --success: #1A7A4A;
+      --radius:  10px;
+      --bg:      #F7F4EE;
+      --card-bg: #FFFFFF;
+      --input-bg:#FFFFFF;
+    }
+    [data-theme="dark"] {
+      --cream:   #0f1923;
+      --bg:      #0f1923;
+      --white:   #1a2535;
+      --card-bg: #1a2535;
+      --border:  #2a3a52;
+      --text:    #e8e4dc;
+      --muted:   #8a9ab5;
+      --input-bg:#1f2f44;
+      --navy:    #0B1D3A;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background .3s, color .3s;
+    }
+
+    /* ====== VIEWER BANNER ====== */
+    #viewerBanner {
+      background: linear-gradient(90deg, var(--navy), #1a3a6b);
+      color: #fff;
+      text-align: center;
+      padding: 10px 20px;
+      font-size: .82rem;
+      letter-spacing: .3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    #viewerBanner span { opacity: .8; }
+    #viewerBanner strong { color: var(--gold-lt); }
+
+    /* ====== HEADER ====== */
+    header {
+      background: var(--navy);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,.35);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 28px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header-title h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      color: var(--gold-lt);
+      letter-spacing: .4px;
+    }
+    .header-title p { font-size: .76rem; color: rgba(255,255,255,.5); margin-top: 2px; letter-spacing: .5px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .badge {
+      font-size: .68rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .badge-view { background: rgba(201,151,58,.18); color: var(--gold-lt); border: 1px solid rgba(201,151,58,.4); }
+    .badge-admin { background: rgba(26,122,74,.25); color: #5dcea0; border: 1px solid rgba(26,122,74,.4); display:none; }
+
+    .btn {
+      font-family: 'DM Sans', sans-serif; font-size: .8rem; font-weight: 600;
+      padding: 7px 15px; border-radius: 6px; border: none; cursor: pointer;
+      transition: all .2s; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-gold:hover { background: var(--gold-lt); }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.3); }
+    .btn-outline:hover { background: rgba(255,255,255,.1); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #a93226; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #145e38; }
+    .btn-sm { padding: 5px 10px; font-size: .73rem; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-dark { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.2); font-size: 1rem; padding: 5px 10px; }
+    .btn-dark:hover { background: rgba(255,255,255,.15); }
+
+    /* ====== TABS ====== */
+    .tab-bar { display: flex; gap: 2px; padding: 10px 28px 0; overflow-x: auto; }
+    .tab-bar::-webkit-scrollbar { height: 0; }
+    .tab-btn {
+      font-family: 'DM Sans', sans-serif; font-size: .8rem; font-weight: 500;
+      padding: 8px 17px; border: none; background: transparent;
+      color: rgba(255,255,255,.48); border-bottom: 3px solid transparent;
+      cursor: pointer; transition: all .2s; white-space: nowrap;
+    }
+    .tab-btn:hover { color: rgba(255,255,255,.85); }
+    .tab-btn.active { color: var(--gold-lt); border-bottom-color: var(--gold); }
+
+    /* ====== MAIN ====== */
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 100px; }
+    .tab-panel { display: none; animation: fadeIn .25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ====== PAGE TITLE ====== */
+    .page-title {
+      font-family: 'Playfair Display', serif; font-size: 1.75rem;
+      color: var(--navy); border-bottom: 2px solid var(--gold);
+      padding-bottom: 10px; margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+    [data-theme="dark"] .page-title { color: var(--gold-lt); }
+    .page-title-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ====== CARDS ====== */
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+
+    /* ====== LANDING HERO ====== */
+    #landingHero {
+      background: linear-gradient(135deg, var(--navy) 0%, #1a3a6b 60%, #0d2a50 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      transition: opacity .5s, transform .5s;
+    }
+    #landingHero.hidden { opacity: 0; pointer-events: none; transform: translateY(-20px); }
+    .hero-ring {
+      width: 130px; height: 130px; border-radius: 50%;
+      border: 3px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem; margin-bottom: 28px;
+      box-shadow: 0 0 0 8px rgba(201,151,58,.12), 0 0 40px rgba(201,151,58,.2);
+      background: rgba(255,255,255,.05);
+    }
+    #landingHero h1 { font-family:'Playfair Display',serif; font-size: 2.6rem; color: var(--gold-lt); margin-bottom: 8px; }
+    #landingHero .role { font-size: 1rem; color: rgba(255,255,255,.65); margin-bottom: 6px; letter-spacing: .5px; }
+    #landingHero .org { font-size: .88rem; color: rgba(255,255,255,.45); margin-bottom: 32px; }
+    .hero-contacts {
+      display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 36px;
+    }
+    .hero-contact-item {
+      display: flex; align-items: center; gap: 6px;
+      font-size: .82rem; color: rgba(255,255,255,.7);
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+      padding: 7px 14px; border-radius: 20px;
+      text-decoration: none; transition: background .2s;
+    }
+    .hero-contact-item:hover { background: rgba(255,255,255,.14); color: #fff; }
+    .hero-divider { width: 60px; height: 2px; background: var(--gold); margin: 0 auto 28px; border-radius: 2px; }
+    .hero-tagline { font-size: .95rem; color: rgba(255,255,255,.75); max-width: 560px; line-height: 1.7; margin-bottom: 40px; }
+    .hero-cta { font-size: 1rem; padding: 14px 36px; border-radius: 8px; }
+    .hero-scroll-hint { position: absolute; bottom: 28px; font-size: .75rem; color: rgba(255,255,255,.35); letter-spacing: 1px; animation: bounce 2s infinite; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+    /* ====== ABOUT PAGE ====== */
+    .about-hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #1a3a6b 100%);
+      border-radius: var(--radius); padding: 36px; color: #fff;
+      margin-bottom: 24px; position: relative; overflow: hidden;
+    }
+    .about-hero::before {
+      content:''; position:absolute; top:-40px; right:-40px;
+      width:200px; height:200px; border-radius:50%;
+      border:40px solid rgba(201,151,58,.12);
+    }
+    .about-hero h2 { font-family:'Playfair Display',serif; font-size:1.9rem; color:var(--gold-lt); margin-bottom:4px; }
+    .about-hero .role-line { font-size:.88rem; color:rgba(255,255,255,.6); margin-bottom:18px; }
+    .about-bio { font-size:.93rem; line-height:1.75; color:rgba(255,255,255,.83); }
+
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    @media(max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+    .info-block { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+    .info-block h3 { font-family:'Playfair Display',serif; font-size:1rem; color:var(--navy); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+    [data-theme="dark"] .info-block h3 { color:var(--gold-lt); }
+
+    /* ====== PORTFOLIO PROGRESS ====== */
+    .progress-section { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); padding:22px; margin-bottom:24px; }
+    .progress-section h3 { font-family:'Playfair Display',serif; font-size:1rem; color:var(--navy); margin-bottom:16px; }
+    [data-theme="dark"] .progress-section h3 { color:var(--gold-lt); }
+    .progress-items { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+    .progress-item label { font-size:.78rem; font-weight:600; color:var(--muted); display:block; margin-bottom:5px; }
+    .progress-track { background:var(--border); border-radius:4px; height:8px; overflow:hidden; }
+    .progress-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--gold),var(--gold-lt)); transition:width .6s cubic-bezier(.4,0,.2,1); }
+    .progress-pct { font-size:.75rem; color:var(--gold); font-weight:700; margin-top:4px; }
+    .overall-score { text-align:center; padding-top:12px; border-top:1px solid var(--border); margin-top:14px; }
+    .overall-score span { font-family:'Playfair Display',serif; font-size:2rem; color:var(--gold); }
+    .overall-score p { font-size:.78rem; color:var(--muted); }
+
+    /* ====== TAGS ====== */
+    .tag { display:inline-block; font-size:.71rem; font-weight:600; padding:3px 10px; border-radius:20px; margin:2px; }
+    .tag-gold { background:rgba(201,151,58,.14); color:#8B6020; border:1px solid rgba(201,151,58,.4); }
+    .tag-navy { background:rgba(11,29,58,.1); color:var(--navy); border:1px solid rgba(11,29,58,.2); }
+    [data-theme="dark"] .tag-navy { background:rgba(201,151,58,.1); color:var(--gold-lt); border-color:rgba(201,151,58,.3); }
+    .tag-green { background:rgba(26,122,74,.12); color:var(--success); border:1px solid rgba(26,122,74,.3); }
+    .tag-gray { background:#f0ede8; color:var(--muted); border:1px solid var(--border); }
+    [data-theme="dark"] .tag-gray { background:rgba(255,255,255,.07); }
+    .tag-blue { background:rgba(30,90,200,.1); color:#1e5ac8; border:1px solid rgba(30,90,200,.25); }
+    .tag-orange { background:rgba(200,100,20,.1); color:#c46414; border:1px solid rgba(200,100,20,.25); }
+    .tag-purple { background:rgba(120,60,180,.1); color:#783cb4; border:1px solid rgba(120,60,180,.25); }
+
+    /* ====== STATUS BADGES ====== */
+    .status-badge { font-size:.7rem; font-weight:700; padding:3px 10px; border-radius:20px; letter-spacing:.4px; text-transform:uppercase; }
+    .status-completed { background:rgba(26,122,74,.15); color:var(--success); border:1px solid rgba(26,122,74,.35); }
+    .status-inprogress { background:rgba(201,151,58,.15); color:#8B6020; border:1px solid rgba(201,151,58,.4); }
+    .status-onhold { background:rgba(192,57,43,.12); color:var(--danger); border:1px solid rgba(192,57,43,.3); }
+
+    /* ====== SKILLS SECTION ====== */
+    .skill-row { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+    .skill-label { font-size:.83rem; font-weight:600; color:var(--text); min-width:140px; }
+    .skill-bar { flex:1; background:var(--border); border-radius:4px; height:10px; overflow:hidden; }
+    .skill-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--navy),var(--gold)); }
+    [data-theme="dark"] .skill-fill { background:linear-gradient(90deg,#2a5298,var(--gold)); }
+    .skill-stars { color:var(--gold); font-size:.85rem; }
+
+    /* ====== ACCORDION ====== */
+    .accordion { border:1px solid var(--border); border-radius:var(--radius); margin-bottom:14px; overflow:hidden; }
+    .accordion-head {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:15px 20px; background:var(--card-bg); cursor:pointer;
+      user-select:none; transition:background .2s; gap:12px;
+    }
+    .accordion-head:hover { background:rgba(201,151,58,.05); }
+    .accordion-head-left { display:flex; flex-direction:column; gap:5px; flex:1; min-width:0; }
+    .accordion-head-left strong { font-weight:600; color:var(--navy); font-size:.94rem; }
+    [data-theme="dark"] .accordion-head-left strong { color:var(--gold-lt); }
+    .accordion-head-left span { font-size:.76rem; color:var(--muted); display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .accordion-actions { display:flex; gap:6px; align-items:center; flex-shrink:0; }
+    .chevron { transition:transform .3s; color:var(--muted); flex-shrink:0; }
+    .chevron.open { transform:rotate(180deg); }
+    .accordion-body { display:none; padding:20px; border-top:1px solid var(--border); background:var(--card-bg); }
+    .accordion-body.open { display:block; }
+    .last-updated { font-size:.7rem; color:var(--muted); font-style:italic; }
+
+    /* ====== FILE GRID ====== */
+    .file-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; margin-top:14px; }
+    .file-card {
+      border:1px solid var(--border); border-radius:8px; padding:14px 12px;
+      text-align:center; background:var(--bg); position:relative;
+      transition:box-shadow .2s,border-color .2s;
+    }
+    .file-card:hover { box-shadow:0 4px 18px rgba(0,0,0,.09); border-color:var(--gold); }
+    .file-thumb { width:100%; height:90px; object-fit:cover; border-radius:5px; margin-bottom:8px; }
+    .file-icon { font-size:2rem; margin-bottom:8px; }
+    .file-name { font-size:.73rem; font-weight:500; color:var(--text); word-break:break-word; margin-bottom:8px; line-height:1.4; }
+    .file-meta { font-size:.68rem; color:var(--muted); margin-bottom:8px; }
+    .file-actions { display:flex; gap:5px; justify-content:center; flex-wrap:wrap; }
+    .file-delete { position:absolute; top:5px; right:5px; background:none; border:none; cursor:pointer; color:var(--muted); font-size:.9rem; padding:2px; transition:color .2s; line-height:1; }
+    .file-delete:hover { color:var(--danger); }
+
+    /* ====== LIGHTBOX ====== */
+    #lightbox { display:none; position:fixed; inset:0; background:rgba(0,0,0,.88); z-index:900; align-items:center; justify-content:center; flex-direction:column; gap:14px; }
+    #lightbox.open { display:flex; }
+    #lightbox img { max-width:92vw; max-height:82vh; border-radius:8px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+    #lightbox iframe { width:90vw; height:85vh; border:none; border-radius:8px; background:#fff; }
+    #lightbox-close { position:absolute; top:16px; right:20px; font-size:1.8rem; color:#fff; cursor:pointer; background:rgba(0,0,0,.4); border:none; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; }
+
+    /* ====== UPLOAD ZONE ====== */
+    .upload-zone {
+      border:2px dashed var(--border); border-radius:8px; padding:24px;
+      text-align:center; cursor:pointer; transition:border-color .2s,background .2s; margin-top:14px;
+    }
+    .upload-zone:hover { border-color:var(--gold); background:rgba(201,151,58,.04); }
+    .upload-zone p { font-size:.8rem; color:var(--muted); margin-top:6px; }
+    .upload-zone input { display:none; }
+
+    /* ====== FORM ELEMENTS ====== */
+    input[type="text"],input[type="password"],textarea,select {
+      font-family:'DM Sans',sans-serif; font-size:.87rem; border:1px solid var(--border);
+      border-radius:6px; padding:9px 12px; width:100%; transition:border-color .2s;
+      background:var(--input-bg); color:var(--text);
+    }
+    input:focus,textarea:focus,select:focus { outline:none; border-color:var(--gold); }
+    textarea { resize:vertical; min-height:80px; }
+    label.field-label { font-size:.79rem; font-weight:600; color:var(--navy); margin-bottom:5px; display:block; }
+    [data-theme="dark"] label.field-label { color:var(--gold-lt); }
+    .form-row { margin-bottom:14px; }
+
+    /* ====== SEARCH ====== */
+    .search-bar { position:relative; margin-bottom:20px; }
+    .search-bar input { padding-left:36px; }
+    .search-bar::before { content:'🔍'; position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:.85rem; pointer-events:none; }
+
+    /* ====== GLOSSARY ====== */
+    .glossary-item {
+      display:grid; grid-template-columns:1fr 2fr auto; gap:12px; align-items:start;
+      padding:14px; background:var(--card-bg); border:1px solid var(--border);
+      border-radius:8px; margin-bottom:10px;
+    }
+    @media(max-width:600px) { .glossary-item { grid-template-columns:1fr; } }
+    .glossary-term { font-weight:700; color:var(--navy); font-size:.9rem; }
+    [data-theme="dark"] .glossary-term { color:var(--gold-lt); }
+    .glossary-def { color:var(--text); font-size:.87rem; line-height:1.65; }
+
+    /* ====== MENTORSHIP ====== */
+    .mentorship-card { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:14px; position:relative; }
+
+    /* ====== CV PAGE ====== */
+    .cv-slot { border:2px dashed var(--border); border-radius:var(--radius); padding:36px; text-align:center; background:var(--bg); margin-bottom:20px; }
+    .cv-slot.has-file { border-style:solid; border-color:var(--gold); background:rgba(201,151,58,.04); }
+
+    /* ====== MODAL ====== */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:500; align-items:center; justify-content:center; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:var(--card-bg); border-radius:14px; padding:34px; width:100%; max-width:420px; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+    .modal h2 { font-family:'Playfair Display',serif; color:var(--navy); margin-bottom:5px; }
+    [data-theme="dark"] .modal h2 { color:var(--gold-lt); }
+    .modal p { font-size:.84rem; color:var(--muted); margin-bottom:18px; }
+
+    /* ====== TOAST ====== */
+    #toast { position:fixed; bottom:24px; right:24px; background:var(--navy); color:#fff; padding:11px 18px; border-radius:8px; font-size:.84rem; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,.22); transform:translateY(80px); opacity:0; transition:all .35s cubic-bezier(.4,0,.2,1); z-index:999; max-width:300px; }
+    #toast.show { transform:translateY(0); opacity:1; }
+    #toast.error { background:var(--danger); }
+    #toast.success { background:var(--success); }
+
+    /* ====== UPLOAD PROGRESS ====== */
+    .progress-bar { width:100%; height:6px; background:var(--border); border-radius:3px; overflow:hidden; margin-top:8px; display:none; }
+    .progress-bar-fill { height:100%; background:var(--gold); border-radius:3px; transition:width .3s; }
+
+    /* ====== LOADING ====== */
+    .loader { text-align:center; padding:60px; color:var(--muted); }
+    .spinner { width:34px; height:34px; border:3px solid var(--border); border-top-color:var(--gold); border-radius:50%; animation:spin .7s linear infinite; margin:0 auto 14px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* ====== MISC ====== */
+    hr { border:none; border-top:1px solid var(--border); margin:22px 0; }
+    .empty { text-align:center; padding:40px; color:var(--muted); font-size:.87rem; }
+    .project-fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media(max-width:640px) { .project-fields { grid-template-columns:1fr; } }
+
+    /* ====== ACTIVITY LOG ====== */
+    .log-entry { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border); }
+    .log-entry:last-child { border-bottom:none; }
+    .log-icon { font-size:1.1rem; flex-shrink:0; }
+    .log-text { font-size:.82rem; color:var(--text); }
+    .log-time { font-size:.72rem; color:var(--muted); margin-top:2px; }
+
+    /* ====== SHARE LINK MODAL ====== */
+    .share-input { display:flex; gap:8px; margin-top:10px; }
+    .share-input input { flex:1; font-size:.8rem; background:var(--bg); cursor:text; }
+
+    /* ====== REFERENCES ====== */
+    .reference-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; margin-bottom: 14px;
+      position: relative; transition: box-shadow .2s;
+    }
+    .reference-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,.08); }
+    .reference-name { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--navy); margin-bottom: 3px; }
+    [data-theme="dark"] .reference-name { color: var(--gold-lt); }
+    .reference-title { font-size: .82rem; color: var(--muted); margin-bottom: 12px; }
+    .reference-relationship { font-size: .8rem; font-style: italic; color: var(--text); margin-bottom: 10px; line-height: 1.6; }
+    .reference-contacts { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+    .reference-contact-item { font-size: .78rem; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .reference-contact-item a { color: var(--gold); text-decoration: none; }
+    .reference-contact-item a:hover { text-decoration: underline; }
+    .reference-delete { position: absolute; top: 14px; right: 14px; }
+
+    /* ====== MACBOT CHATBOT ====== */
+    #macbotToggle {
+      position: fixed; bottom: 24px; right: 24px; z-index: 400;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy), #1a3a6b);
+      border: 2px solid var(--gold); color: #fff; font-size: 1.4rem;
+      cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,.3);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .2s, box-shadow .2s;
+    }
+    #macbotToggle:hover { transform: scale(1.08); box-shadow: 0 10px 32px rgba(0,0,0,.4); }
+    #macbotWindow {
+      position: fixed; bottom: 90px; right: 24px; z-index: 400;
+      width: 360px; max-width: calc(100vw - 32px);
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 16px; box-shadow: 0 16px 48px rgba(0,0,0,.25);
+      display: none; flex-direction: column; overflow: hidden;
+      animation: slideUp .25s ease;
+    }
+    @keyframes slideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    #macbotWindow.open { display: flex; }
+    .macbot-header {
+      background: linear-gradient(135deg, var(--navy), #1a3a6b);
+      padding: 14px 16px; display: flex; align-items: center;
+      justify-content: space-between;
+    }
+    .macbot-header-left { display: flex; align-items: center; gap: 10px; }
+    .macbot-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .macbot-name { font-family: 'Playfair Display', serif; color: var(--gold-lt); font-size: .95rem; }
+    .macbot-status { font-size: .68rem; color: rgba(255,255,255,.5); }
+    .macbot-close { background: none; border: none; color: rgba(255,255,255,.6); cursor: pointer; font-size: 1.1rem; padding: 2px 6px; }
+    .macbot-close:hover { color: #fff; }
+    .macbot-messages {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex;
+      flex-direction: column; gap: 10px; max-height: 320px; min-height: 200px;
+    }
+    .macbot-messages::-webkit-scrollbar { width: 4px; }
+    .macbot-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .macbot-msg { display: flex; gap: 8px; align-items: flex-end; }
+    .macbot-msg.user { flex-direction: row-reverse; }
+    .macbot-bubble {
+      max-width: 82%; padding: 9px 13px; border-radius: 12px;
+      font-size: .82rem; line-height: 1.55;
+    }
+    .macbot-msg.bot .macbot-bubble { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 3px; }
+    .macbot-msg.user .macbot-bubble { background: var(--navy); color: #fff; border-bottom-right-radius: 3px; }
+    .macbot-msg-avatar { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .75rem; flex-shrink: 0; }
+    .macbot-msg.bot .macbot-msg-avatar { background: var(--gold); }
+    .macbot-msg.user .macbot-msg-avatar { background: var(--navy); border: 1px solid var(--border); }
+    .macbot-typing { display: flex; gap: 4px; padding: 10px 13px; align-items: center; }
+    .macbot-typing span { width: 7px; height: 7px; background: var(--muted); border-radius: 50%; animation: bounce .9s infinite; }
+    .macbot-typing span:nth-child(2) { animation-delay: .15s; }
+    .macbot-typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+    .macbot-input-row { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); background: var(--card-bg); }
+    .macbot-input-row input { flex: 1; font-size: .83rem; border: 1px solid var(--border); border-radius: 20px; padding: 8px 14px; background: var(--input-bg); color: var(--text); outline: none; }
+    .macbot-input-row input:focus { border-color: var(--gold); }
+    .macbot-send { background: var(--gold); border: none; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: .9rem; flex-shrink: 0; transition: background .2s; }
+    .macbot-send:hover { background: var(--gold-lt); }
+    .macbot-suggestions { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 12px 10px; }
+    .macbot-suggestion { font-size: .72rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 4px 10px; cursor: pointer; color: var(--muted); transition: all .2s; white-space: nowrap; }
+    .macbot-suggestion:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ====== CARD (generic) ====== */
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 16px; }
+
+    /* ====== PRINT STYLES ====== */
+    @media print {
+      header,#viewerBanner,#landingHero,.btn,.upload-zone,.file-delete,.accordion-actions { display:none!important; }
+      .tab-panel { display:block!important; page-break-before:always; }
+      body { background:#fff; color:#000; }
+      .accordion-body { display:block!important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ====== LANDING HERO ====== -->
+<div id="landingHero">
+  <div class="hero-ring">👤</div>
+  <h1>Machoba Johannes Mapane</h1>
+  <div class="role">Service Consultant / Business Analyst</div>
+  <div class="org">Capitec Bank &nbsp;·&nbsp; Bloemfontein, Free State, South Africa</div>
+  <div class="hero-divider"></div>
+  <p class="hero-tagline">A comprehensive Portfolio of Evidence showcasing professional growth, project work, certifications, and business analysis competencies.</p>
+  <div class="hero-contacts">
+    <a href="/cdn-cgi/l/email-protection#3a575b4a5b545f57507a5d575b535614595557" class="hero-contact-item">&#x2709;&#xFE0F; mapanemj&#64;gmail.com</a>
+    <a href="tel:0731600404" class="hero-contact-item">&#128222; 073 1600 404</a>
+    <a href="https://www.linkedin.com/in/machoba-mapane" target="_blank" class="hero-contact-item">&#128279; LinkedIn</a>
+    <span class="hero-contact-item">&#128205; Bloemfontein, Free State</span>
+  </div>
+  <button class="btn btn-gold hero-cta" onclick="closeLanding()">📂 View Portfolio of Evidence</button>
+  <div class="hero-scroll-hint">▼ ENTER</div>
+</div>
+
+<!-- ====== VIEWER BANNER ====== -->
+<div id="viewerBanner" style="display:none;">
+  <span>👁 You are viewing</span> <strong>MJ Mapane's Portfolio of Evidence</strong> <span>— read only mode. No changes can be made.</span>
+</div>
+
+<!-- ====== ADMIN LOGIN MODAL ====== -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <h2>🔐 Admin Access</h2>
+    <p>Enter your password to switch to edit mode.</p>
+    <div class="form-row">
+      <label class="field-label">Password</label>
+      <input type="password" id="adminPasswordInput" placeholder="Enter admin password" />
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn btn-gold" onclick="submitLogin()" style="flex:1;">Login</button>
+      <button class="btn btn-ghost" onclick="closeLoginModal()" style="flex:1;">Cancel</button>
+    </div>
+    <p id="loginError" style="color:var(--danger);font-size:.8rem;margin-top:10px;display:none;">Incorrect password. Try again.</p>
+  </div>
+</div>
+
+<!-- ====== SHARE LINK MODAL ====== -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal">
+    <h2>🔗 Share Portfolio</h2>
+    <p>Send this link to anyone — they'll see your portfolio in read-only view mode.</p>
+    <div class="share-input">
+      <input type="text" id="shareUrl" readonly />
+      <button class="btn btn-gold" onclick="copyShareLink()">Copy</button>
+    </div>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:10px;margin-bottom:0;">The link opens the landing page and lets viewers browse all sections.</p>
+    <div style="margin-top:18px;text-align:right;">
+      <button class="btn btn-ghost" onclick="document.getElementById('shareModal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== LIGHTBOX ====== -->
+<div id="lightbox">
+  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  <div id="lightbox-content"></div>
+</div>
+
+<!-- ====== HEADER ====== -->
+<header id="mainHeader" style="display:none;">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>Portfolio of Evidence</h1>
+      <p>Machoba Johannes Mapane &nbsp;·&nbsp; Service Consultant / Business Analyst</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-dark btn-sm" onclick="toggleDarkMode()" id="darkToggle" title="Toggle dark mode">🌙</button>
+      <span class="badge badge-view" id="viewModeBadge">👁 View Only</span>
+      <span class="badge badge-admin" id="adminBadge">✏️ Admin Mode</span>
+      <button class="btn btn-outline btn-sm" id="loginBtn" onclick="openLoginModal()">Admin Login</button>
+      <button class="btn btn-outline btn-sm" id="shareBtn" onclick="openShareModal()">🔗 Share</button>
+      <button class="btn btn-outline btn-sm" id="printBtn" onclick="window.print()">🖨️ Print</button>
+      <button class="btn btn-outline btn-sm" id="logoutBtn" style="display:none;" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <nav class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-tab="about">About</button>
+    <button class="tab-btn" data-tab="evidence">Evidence &amp; Projects</button>
+    <button class="tab-btn" data-tab="certifications">Certifications</button>
+    <button class="tab-btn" data-tab="courses">Courses</button>
+    <button class="tab-btn" data-tab="presentations">Presentations</button>
+    <button class="tab-btn" data-tab="skills">Skills</button>
+    <button class="tab-btn" data-tab="mentorship">Mentorship</button>
+    <button class="tab-btn" data-tab="cv">CV &amp; Cover Letter</button>
+    <button class="tab-btn" data-tab="references">References</button>
+    <button class="tab-btn" data-tab="glossary">Glossary</button>
+    <button class="tab-btn" id="logTabBtn" data-tab="activitylog" style="display:none;">📋 Log</button>
+  </nav>
+</header>
+
+<!-- ====== MAIN ====== -->
+<main id="mainContent" style="display:none;">
+
+  <!-- ===== ABOUT ===== -->
+  <div class="tab-panel active" id="tab-about">
+    <div class="about-hero">
+      <h2>Machoba Johannes Mapane</h2>
+      <div class="role-line">Service Consultant / Business Analyst &nbsp;·&nbsp; Capitec Bank &nbsp;·&nbsp; Bloemfontein, Free State</div>
+      <div class="about-bio" id="aboutBioSection">
+        <div id="aboutBioView">I have over 7 years of progressive experience in the banking sector, including 3 years as a Service Consultant and 4 years as an Assistant Branch Manager. My journey with Capitec began in 2018. I developed a deep understanding of Capitec's operational ecosystem and client journey, identified process inefficiencies, implemented performance improvement initiatives, and collaborated with cross-functional teams to drive measurable results. I am passionate about leveraging business analysis to translate strategic goals into actionable solutions that enhance client experience, improve operational efficiency, and support data-driven decision-making.</div>
+        <textarea id="aboutBioEdit" style="display:none;width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.9);font-family:'DM Sans',sans-serif;font-size:.95rem;line-height:1.8;resize:vertical;min-height:120px;padding:4px 0;outline:none;" placeholder="Write your professional summary here..."></textarea>
+        <div id="aboutBioActions" style="display:none;margin-top:10px;display:none;">
+          <button class="btn btn-gold btn-sm" onclick="saveBio()">&#128190; Save</button>
+          <button class="btn btn-dark btn-sm" style="margin-left:8px;" onclick="cancelBio()">Cancel</button>
+        </div>
+        <div id="aboutBioEditBtn" style="display:none;margin-top:10px;">
+          <button class="btn btn-dark btn-sm" onclick="editBio()">&#9998; Edit Summary</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portfolio Progress Tracker -->
+    <div class="progress-section" id="portfolioProgressSection">
+      <h3>📊 Portfolio Completeness</h3>
+      <div class="progress-items" id="portfolioProgressItems">
+        <div class="loader"><div class="spinner"></div></div>
+      </div>
+      <div class="overall-score">
+        <span id="overallPct">–</span>
+        <p>Overall Portfolio Completion</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="info-block" id="academicBlock">
+        <h3>🎓 Academic Qualifications</h3>
+        <div style="background:var(--bg);border-radius:8px;padding:16px;border:1px solid var(--border);margin-bottom:10px;">
+          <div style="font-weight:600;color:var(--navy);" id="btech-label">B Tech: Information Technology</div>
+          <span class="tag tag-green" style="margin-top:8px;display:inline-block;">✓ Completed</span>
+        </div>
+        <div id="completedCertsList"></div>
+      </div>
+      <div class="info-block">
+        <h3>📜 Certifications In Progress</h3>
+        <div id="inProgressCertsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="certsAdminAdd" style="display:none;margin-top:12px;">
+          <button class="btn btn-gold btn-sm" onclick="addInProgressCert()">+ Add Certification</button>
+        </div>
+      </div>
+      <div class="info-block">
+        <h3>🛠️ Tools &amp; Technologies</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="tag tag-navy">JIRA</span><span class="tag tag-navy">Confluence</span>
+          <span class="tag tag-navy">MS Visio</span><span class="tag tag-navy">Lucidchart</span>
+          <span class="tag tag-navy">SQL</span><span class="tag tag-navy">Power BI</span>
+          <span class="tag tag-navy">Excel</span><span class="tag tag-navy">Draw.io</span>
+        </div>
+      </div>
+      <div class="info-block">
+        <h3>⚡ Core Competencies</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="tag tag-gray">Requirements Elicitation</span>
+          <span class="tag tag-gray">Process Mapping</span>
+          <span class="tag tag-gray">Stakeholder Management</span>
+          <span class="tag tag-gray">Agile / Scrum</span>
+          <span class="tag tag-gray">Use Case Modelling</span>
+          <span class="tag tag-gray">Data Analysis</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EVIDENCE & PROJECTS ===== -->
+  <div class="tab-panel" id="tab-evidence">
+    <div class="page-title">
+      <span>Evidence &amp; Projects</span>
+      <div class="page-title-actions" id="evidenceAdminActions" style="display:none;">
+        <button class="btn btn-gold btn-sm" onclick="addProject()">+ Add Project</button>
+      </div>
+    </div>
+    <div class="search-bar"><input type="text" id="evidenceSearch" placeholder="Search projects..." oninput="filterEvidence(this.value)" /></div>
+    <div id="evidenceContainer"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- ===== CERTIFICATIONS ===== -->
+  <div class="tab-panel" id="tab-certifications">
+    <div class="page-title"><span>Certifications</span></div>
+    <div id="certContainer"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- ===== COURSES ===== -->
+  <div class="tab-panel" id="tab-courses">
+    <div class="page-title">
+      <span>Courses &amp; Learning</span>
+      <div class="page-title-actions" id="coursesAdminActions" style="display:none;">
+        <button class="btn btn-gold btn-sm" onclick="addCourse()">+ Add Course</button>
+      </div>
+    </div>
+    <div class="search-bar"><input type="text" id="coursesSearch" placeholder="Search courses or institutions..." oninput="filterCourses(this.value)" /></div>
+    <div id="coursesContainer"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- ===== PRESENTATIONS ===== -->
+  <div class="tab-panel" id="tab-presentations">
+    <div class="page-title">
+      <span>Presentations</span>
+      <div class="page-title-actions" id="presAdminActions" style="display:none;">
+        <button class="btn btn-gold btn-sm" onclick="addPresCategory()">+ Add Section</button>
+      </div>
+    </div>
+    <div id="presContainer"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- ===== SKILLS ===== -->
+  <div class="tab-panel" id="tab-skills">
+    <div class="page-title">
+      <span>Skills &amp; Proficiency</span>
+      <div class="page-title-actions" id="skillsAdminActions" style="display:none;">
+        <button class="btn btn-gold btn-sm" onclick="addSkill()">+ Add Skill</button>
+      </div>
+    </div>
+    <div id="skillsContainer"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- ===== MENTORSHIP ===== -->
+  <div class="tab-panel" id="tab-mentorship">
+    <div class="page-title">
+      <span>Mentorship</span>
+      <div class="page-title-actions" id="mentorshipAdminActions" style="display:none;">
+        <button class="btn btn-gold btn-sm" onclick="addMentorship()">+ Add Entry</button>
+      </div>
+    </div>
+    <div id="mentorshipContainer"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- ===== CV & COVER LETTER ===== -->
+  <div class="tab-panel" id="tab-cv">
+    <div class="page-title"><span>CV &amp; Cover Letter</span></div>
+    <div class="grid2">
+      <div>
+        <h3 style="font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:14px;">Curriculum Vitae</h3>
+        <div id="cvSlot"></div>
+        <div id="cvAdminArea" style="display:none;">
+          <label class="upload-zone" style="cursor:pointer;">
+            <div style="font-size:2rem;">📄</div>
+            <p>Click to upload CV (PDF recommended)</p>
+            <input type="file" accept=".pdf,.doc,.docx" onchange="uploadCV(this)" />
+          </label>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:14px;">Cover Letter</h3>
+        <div id="clSlot"></div>
+        <div id="clAdminArea" style="display:none;">
+          <label class="upload-zone" style="cursor:pointer;">
+            <div style="font-size:2rem;">✉️</div>
+            <p>Click to upload Cover Letter (PDF recommended)</p>
+            <input type="file" accept=".pdf,.doc,.docx" onchange="uploadCoverLetter(this)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GLOSSARY (last) ===== -->
+  <div class="tab-panel" id="tab-glossary">
+    <div class="page-title">
+      <span>Glossary</span>
+      <div class="page-title-actions" id="glossaryAdminActions" style="display:none;">
+        <button class="btn btn-gold btn-sm" onclick="addGlossaryTerm()">+ Add Term</button>
+        <button class="btn btn-outline btn-sm" style="background:rgba(201,151,58,.14);color:var(--gold);border-color:var(--gold);" onclick="autoFillGlossary()">✨ Auto-fill from Projects</button>
+      </div>
+    </div>
+    <div class="search-bar"><input type="text" id="glossarySearch" placeholder="Search glossary..." oninput="filterGlossary(this.value)" /></div>
+    <div id="glossaryContainer"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- ===== ACTIVITY LOG (Admin Only) ===== -->
+  <div class="tab-panel" id="tab-activitylog">
+    <div class="page-title">
+      <span>📋 Activity Log</span>
+      <div class="page-title-actions">
+        <button class="btn btn-ghost btn-sm" onclick="clearLog()">🗑️ Clear Log</button>
+      </div>
+    </div>
+    <div id="activityLogContainer" class="card"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+
+  <!-- ===== REFERENCES ===== -->
+  <div class="tab-panel" id="tab-references">
+    <div class="page-title">
+      <span>References</span>
+      <div class="page-title-actions" id="referencesAdminActions" style="display:none;">
+        <button class="btn btn-gold btn-sm" onclick="addReference()">+ Add Reference</button>
+      </div>
+    </div>
+    <div id="referencesContainer"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+</main>
+
+<!-- ====== TOAST ====== -->
+<div id="toast"></div>
+
+<script>
+// ================================================================
+//  CONFIG
+// ================================================================
+const ADMIN_PASSWORD = "MJMapane@2024";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC-NaSmUn8SaYxe9GM9N3NsLw0_SG1tTts",
+  authDomain: "poe-template.firebaseapp.com",
+  projectId: "poe-template",
+  storageBucket: "poe-template.firebasestorage.app",
+  messagingSenderId: "535672961524",
+  appId: "1:535672961524:web:cc39eeb9757947873d21a1"
+};
+
+const CERT_CATEGORIES = ["Professional Certifications","Academic Certificates","Short Courses","Workplace Training","Online Learning"];
+const STATUS_OPTIONS = ['In Progress','Completed','On Hold'];
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+let isAdmin = false;
+let activeTab = 'about';
+let allProjects = []; // cache for search/filter
+let allGlossary = []; // cache for search/filter
+
+// ================================================================
+//  LANDING PAGE
+// ================================================================
+function closeLanding() {
+  document.getElementById('landingHero').classList.add('hidden');
+  document.getElementById('mainHeader').style.display = 'block';
+  document.getElementById('mainContent').style.display = 'block';
+  if (!isAdmin) document.getElementById('viewerBanner').style.display = 'flex';
+  setTimeout(() => document.getElementById('landingHero').style.display = 'none', 600);
+}
+
+// ================================================================
+//  DARK MODE
+// ================================================================
+function toggleDarkMode() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('darkToggle').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ================================================================
+//  TOAST
+// ================================================================
+function toast(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, 3800);
+}
+
+// ================================================================
+//  TABS
+// ================================================================
+document.getElementById('tabBar').addEventListener('click', e => {
+  const btn = e.target.closest('[data-tab]');
+  if (!btn) return;
+  activeTab = btn.dataset.tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + activeTab));
+});
+
+// ================================================================
+//  ADMIN AUTH
+// ================================================================
+function openLoginModal() { document.getElementById('loginModal').classList.add('open'); document.getElementById('adminPasswordInput').value=''; document.getElementById('loginError').style.display='none'; setTimeout(()=>document.getElementById('adminPasswordInput').focus(),100); }
+function closeLoginModal() { document.getElementById('loginModal').classList.remove('open'); }
+document.getElementById('adminPasswordInput').addEventListener('keydown', e => { if(e.key==='Enter') submitLogin(); });
+
+function submitLogin() {
+  if (document.getElementById('adminPasswordInput').value === ADMIN_PASSWORD) {
+    closeLoginModal(); isAdmin = true; updateAdminUI();
+    logActivity('🔐', 'Admin logged in');
+    toast('Welcome back, Admin! ✏️', 'success');
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+function logout() {
+  isAdmin = false; updateAdminUI();
+  toast('Switched to View Only mode.');
+}
+
+function updateAdminUI() {
+  document.getElementById('viewModeBadge').style.display = isAdmin ? 'none' : 'inline-flex';
+  document.getElementById('adminBadge').style.display = isAdmin ? 'inline-flex' : 'none';
+  document.getElementById('loginBtn').style.display = isAdmin ? 'none' : 'inline-flex';
+  document.getElementById('logoutBtn').style.display = isAdmin ? 'inline-flex' : 'none';
+  document.getElementById('logTabBtn').style.display = isAdmin ? 'inline-flex' : 'none';
+  document.getElementById('viewerBanner').style.display = isAdmin ? 'none' : 'flex';
+  ['evidenceAdminActions','presAdminActions','glossaryAdminActions','mentorshipAdminActions','certsAdminAdd','skillsAdminActions','coursesAdminActions','referencesAdminActions','summaryAdminActions','summaryAdminEdit'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.style.display = isAdmin ? 'flex' : 'none';
+  });
+  ['cvAdminArea','clAdminArea'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.style.display = isAdmin ? 'block' : 'none';
+  });
+  renderAboutCerts(); renderEvidence(); renderCertifications(); renderPresentations();
+  renderGlossary(); renderMentorship(); renderCV(); renderCoverLetter();
+  renderSkills(); renderActivityLog(); renderCourses(); renderReferences(); renderSummary(); updateBioAdminUI();
+}
+
+// ================================================================
+//  SHARE LINK
+// ================================================================
+function openShareModal() {
+  document.getElementById('shareUrl').value = window.location.href;
+  document.getElementById('shareModal').classList.add('open');
+}
+function copyShareLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => toast('Link copied to clipboard! 🔗', 'success'));
+  document.getElementById('shareModal').classList.remove('open');
+}
+
+// ================================================================
+//  HELPERS
+// ================================================================
+function fileIcon(name='', type='') {
+  const ext = (name.split('.').pop()||'').toLowerCase();
+  if (type.includes('pdf')||ext==='pdf') return '📕';
+  if (type.includes('image')||['jpg','jpeg','png','gif','webp'].includes(ext)) return '🖼️';
+  if (['doc','docx'].includes(ext)||type.includes('word')) return '📝';
+  if (['xls','xlsx'].includes(ext)||type.includes('spreadsheet')) return '📊';
+  if (['ppt','pptx'].includes(ext)||type.includes('presentation')) return '📽️';
+  if (['mp4','mov','avi','mkv'].includes(ext)||type.includes('video')) return '🎬';
+  return '📎';
+}
+function isImage(name='',type='') {
+  const ext=(name.split('.').pop()||'').toLowerCase();
+  return type.includes('image')||['jpg','jpeg','png','gif','webp'].includes(ext);
+}
+function isPDF(name='',type='') { return type.includes('pdf')||(name.split('.').pop()||'').toLowerCase()==='pdf'; }
+function formatBytes(bytes) {
+  if (!bytes) return '';
+  if (bytes<1024) return bytes+' B';
+  if (bytes<1024*1024) return (bytes/1024).toFixed(1)+' KB';
+  return (bytes/(1024*1024)).toFixed(1)+' MB';
+}
+function timeAgo(ts) {
+  if (!ts) return '';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  const diff = (Date.now() - d) / 1000;
+  if (diff < 60) return 'Just now';
+  if (diff < 3600) return Math.floor(diff/60)+'m ago';
+  if (diff < 86400) return Math.floor(diff/3600)+'h ago';
+  return d.toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'});
+}
+function safeId(str) { return str.replace(/[^a-zA-Z0-9]/g,'_'); }
+function confirmDel(msg) { return confirm(msg||'Are you sure you want to delete this?'); }
+
+// ================================================================
+//  ACTIVITY LOG
+// ================================================================
+async function logActivity(icon, message) {
+  try {
+    await db.collection('activityLog').add({ icon, message, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+  } catch(e) {}
+}
+
+async function renderActivityLog() {
+  const container = document.getElementById('activityLogContainer');
+  if (!container) return;
+  const snap = await db.collection('activityLog').orderBy('createdAt','desc').limit(50).get();
+  if (snap.empty) { container.innerHTML = '<div class="empty">No activity recorded yet.</div>'; return; }
+  container.innerHTML = '';
+  snap.forEach(doc => {
+    const d = doc.data();
+    const div = document.createElement('div');
+    div.className = 'log-entry';
+    div.innerHTML = `<div class="log-icon">${d.icon||'📌'}</div><div><div class="log-text">${d.message||''}</div><div class="log-time">${timeAgo(d.createdAt)}</div></div>`;
+    container.appendChild(div);
+  });
+}
+
+async function clearLog() {
+  if (!confirmDel('Clear all activity log entries?')) return;
+  const snap = await db.collection('activityLog').get();
+  const batch = db.batch();
+  snap.forEach(doc => batch.delete(doc.ref));
+  await batch.commit();
+  toast('Log cleared.', ''); renderActivityLog();
+}
+
+// ================================================================
+//  LIGHTBOX
+// ================================================================
+function openLightbox(url, name, type) {
+  const lb = document.getElementById('lightbox');
+  const content = document.getElementById('lightbox-content');
+  if (isImage(name, type)) {
+    content.innerHTML = `<img src="${url}" alt="${name}" />`;
+  } else if (isPDF(name, type)) {
+    content.innerHTML = `<iframe src="${url}#toolbar=0"></iframe>`;
+  } else {
+    window.open(url,'_blank'); return;
+  }
+  lb.classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightbox-content').innerHTML = '';
+}
+document.getElementById('lightbox').addEventListener('click', e => { if(e.target===document.getElementById('lightbox')) closeLightbox(); });
+
+// ================================================================
+//  UPLOAD FILE
+// ================================================================
+async function uploadFile(file, path, progressBarEl) {
+  return new Promise((resolve, reject) => {
+    const ref = storage.ref(path + '/' + Date.now() + '_' + file.name);
+    const task = ref.put(file);
+    if (progressBarEl) progressBarEl.style.display = 'block';
+    task.on('state_changed',
+      snap => { const pct=(snap.bytesTransferred/snap.totalBytes*100).toFixed(0); if(progressBarEl) progressBarEl.querySelector('.progress-bar-fill').style.width=pct+'%'; },
+      reject,
+      async () => {
+        const url = await task.snapshot.ref.getDownloadURL();
+        const fullPath = task.snapshot.ref.fullPath;
+        if (progressBarEl) progressBarEl.style.display = 'none';
+        resolve({ url, fullPath, name: file.name, size: file.size, type: file.type, uploadedAt: new Date().toISOString() });
+      }
+    );
+  });
+}
+async function deleteStorageFile(fullPath) { try { await storage.ref(fullPath).delete(); } catch(e){} }
+
+// ================================================================
+//  FILE CARD HTML
+// ================================================================
+function fileCardHTML(fileObj, deleteCallback) {
+  const icon = fileIcon(fileObj.name, fileObj.type || '');
+  const size = formatBytes(fileObj.size);
+  const isImg = isImage(fileObj.name, fileObj.type || '');
+  const isPdf = isPDF(fileObj.name, fileObj.type || '');
+  const canPreview = isImg || isPdf;
+
+  // Store file in registry to avoid quote escaping in onclick
+  const rid = 'fc_' + (Date.now()) + '_' + Math.random().toString(36).slice(2,6);
+  window._fileReg = window._fileReg || {};
+  window._fileReg[rid] = { url: fileObj.url, name: fileObj.name, type: fileObj.type || '' };
+
+  const delBtnHtml = isAdmin && deleteCallback
+    ? '<button class="file-delete" title="Delete" onclick="event.stopPropagation();' + deleteCallback + '">🗑️</button>'
+    : '';
+  const thumbHtml = isImg
+    ? '<img class="file-thumb" src="' + fileObj.url + '" alt="file" loading="lazy" />'
+    : '<div class="file-icon">' + icon + '</div>';
+  const previewBtn = canPreview
+    ? '<button class="btn btn-gold btn-sm" onclick="event.stopPropagation();openFileFromReg(&quot;' + rid + '&quot;)">👁 Preview</button>'
+    : '';
+
+  return '<div class="file-card" onclick="openFileFromReg(&quot;' + rid + '&quot;)">'
+    + delBtnHtml
+    + thumbHtml
+    + '<div class="file-name">' + fileObj.name + '</div>'
+    + (size ? '<div class="file-meta">' + size + '</div>' : '')
+    + '<div class="file-actions" onclick="event.stopPropagation()">'
+    + previewBtn
+    + '<a href="' + fileObj.url + '" target="_blank" class="btn btn-ghost btn-sm">Open</a>'
+    + '<a href="' + fileObj.url + '" download="' + fileObj.name + '" class="btn btn-ghost btn-sm">↓</a>'
+    + '</div></div>';
+}
+
+function openFileFromReg(rid) {
+  // Handle HTML entity encoding from attribute values
+  const cleanRid = rid.replace(/&quot;/g, '');
+  const f = window._fileReg && (window._fileReg[rid] || window._fileReg[cleanRid]);
+  if (!f) return;
+  openLightbox(f.url, f.name, f.type);
+}
+
+// ================================================================
+//  STATUS BADGE HTML
+// ================================================================
+function statusBadgeHTML(status) {
+  const cls = status==='Completed'?'status-completed':status==='On Hold'?'status-onhold':'status-inprogress';
+  const icon = status==='Completed'?'✓':status==='On Hold'?'⏸':'⚙';
+  return `<span class="status-badge ${cls}">${icon} ${status||'In Progress'}</span>`;
+}
+
+// ================================================================
+//  PORTFOLIO PROGRESS TRACKER
+// ================================================================
+async function updateProgressTracker() {
+  const sections = [
+    { label:'Projects', col:'projects' },
+    { label:'Certifications', col:'certifications' },
+    { label:'Presentations', col:'presentations' },
+    { label:'Glossary', col:'glossary' },
+    { label:'Mentorship', col:'mentorship' },
+    { label:'Skills', col:'skills' },
+  ];
+  const cvDoc = await db.collection('documents').doc('cv').get();
+  const clDoc = await db.collection('documents').doc('coverletter').get();
+  const cvDone = cvDoc.exists;
+  const clDone = clDoc.exists;
+
+  const counts = await Promise.all(sections.map(s => db.collection(s.col).get().then(s=>s.size)));
+  const maxes = [5,5,3,10,3,5];
+  const container = document.getElementById('portfolioProgressItems');
+  if (!container) return;
+  container.innerHTML = '';
+  let totalPct = 0;
+  sections.forEach((s,i) => {
+    const pct = Math.min(100, Math.round((counts[i]/maxes[i])*100));
+    totalPct += pct;
+    container.innerHTML += `
+      <div>
+        <label>${s.label} (${counts[i]})</label>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-pct">${pct}%</div>
+      </div>`;
+  });
+  // CV & Cover Letter
+  ['CV','Cover Letter'].forEach((l,i) => {
+    const done = i===0 ? cvDone : clDone;
+    totalPct += done ? 100 : 0;
+    container.innerHTML += `
+      <div>
+        <label>${l}</label>
+        <div class="progress-track"><div class="progress-fill" style="width:${done?100:0}%"></div></div>
+        <div class="progress-pct">${done?'Uploaded':'Not uploaded'}</div>
+      </div>`;
+  });
+  const overall = Math.round(totalPct / (sections.length+2));
+  document.getElementById('overallPct').textContent = overall + '%';
+}
+
+// ================================================================
+//  ABOUT CERTS
+// ================================================================
+const DEFAULT_IN_PROGRESS = ["ECBA — IIBA","BA Bootcamp — iXperience","Agile / Scrum","SQL & Data Analysis","BPMN 2.0 Fundamentals"];
+
+async function renderAboutCerts() {
+  const inProgressEl = document.getElementById('inProgressCertsList');
+  const completedEl = document.getElementById('completedCertsList');
+  if (!inProgressEl||!completedEl) return;
+  const snap = await db.collection('aboutCerts').orderBy('createdAt').get();
+  if (snap.empty) {
+    for (const name of DEFAULT_IN_PROGRESS) await db.collection('aboutCerts').add({ name, completed:false, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+    return renderAboutCerts();
+  }
+  inProgressEl.innerHTML = ''; completedEl.innerHTML = '';
+  snap.forEach(doc => {
+    const d = doc.data();
+    if (d.completed) {
+      const div = document.createElement('div');
+      div.style.cssText='background:var(--bg);border-radius:8px;padding:14px 16px;border:1px solid var(--border);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;';
+      div.innerHTML=`<div><div style="font-weight:600;color:var(--navy);font-size:.9rem;">${d.name}</div><span class="tag tag-green" style="margin-top:6px;display:inline-block;">✓ Completed</span></div>${isAdmin?`<button class="btn btn-ghost btn-sm" onclick="toggleCertComplete('${doc.id}',false)">↩ Undo</button>`:''}`;
+      completedEl.appendChild(div);
+    } else {
+      const div = document.createElement('div');
+      div.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;';
+      div.innerHTML=`<span class="tag tag-gold" style="flex:1;text-align:left;">${d.name}</span>${isAdmin?`<button class="btn btn-success btn-sm" onclick="toggleCertComplete('${doc.id}',true)">✓ Mark Done</button><button class="btn btn-danger btn-sm" onclick="deleteAboutCert('${doc.id}')">🗑️</button>`:''}`;
+      inProgressEl.appendChild(div);
+    }
+  });
+  if (!inProgressEl.innerHTML) inProgressEl.innerHTML='<p style="font-size:.82rem;color:var(--muted);">All certifications completed! 🎓</p>';
+}
+
+async function toggleCertComplete(id, completed) {
+  await db.collection('aboutCerts').doc(id).update({ completed });
+  logActivity(completed?'🎓':'↩', completed?`Certification marked as completed`:`Certification moved back to In Progress`);
+  toast(completed?'Moved to Academic Qualifications! 🎓':'Moved back to In Progress.', completed?'success':'');
+  renderAboutCerts();
+}
+async function addInProgressCert() {
+  const name = prompt('Certification name:'); if(!name) return;
+  await db.collection('aboutCerts').add({ name, completed:false, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+  logActivity('📜','Added new certification: '+name);
+  toast('Certification added.','success'); renderAboutCerts();
+}
+async function deleteAboutCert(id) {
+  if(!confirmDel('Remove this certification?')) return;
+  await db.collection('aboutCerts').doc(id).delete();
+  logActivity('🗑️','Removed a certification');
+  toast('Certification removed.'); renderAboutCerts();
+}
+
+// ================================================================
+//  EVIDENCE & PROJECTS
+// ================================================================
+async function renderEvidence() {
+  const container = document.getElementById('evidenceContainer');
+  container.innerHTML = '<div class="loader"><div class="spinner"></div>Loading...</div>';
+  const snap = await db.collection('projects').orderBy('createdAt','desc').get();
+  allProjects = [];
+  snap.forEach(doc => allProjects.push({ id:doc.id, ...doc.data() }));
+  displayProjects(allProjects);
+}
+
+function displayProjects(projects) {
+  const container = document.getElementById('evidenceContainer');
+  if (!projects.length) { container.innerHTML='<div class="empty">No projects yet.'+(isAdmin?' Click "+ Add Project" to create one.':'')+'</div>'; return; }
+  container.innerHTML = '';
+  projects.forEach(d => container.appendChild(buildProjectAccordion(d.id, d)));
+}
+
+function filterEvidence(query) {
+  const q = query.toLowerCase();
+  const filtered = allProjects.filter(d =>
+    (d.title||'').toLowerCase().includes(q) || (d.need||'').toLowerCase().includes(q) ||
+    (d.tools||'').toLowerCase().includes(q) || (d.outcome||'').toLowerCase().includes(q)
+  );
+  displayProjects(filtered);
+}
+
+function buildProjectAccordion(id, d) {
+  const wrap = document.createElement('div');
+  wrap.className = 'accordion';
+  const filesHtml = (d.files||[]).map((f,fi)=>fileCardHTML(f,`deleteProjectFile('${id}',${fi})`)).join('');
+  const delBtn = isAdmin ? `<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteProject('${id}')">🗑️</button>` : '';
+  const statusSelect = isAdmin
+    ? `<select style="width:auto;font-size:.75rem;padding:3px 8px;" onchange="updateProjectField('${id}','status',this.value)" onclick="event.stopPropagation()">
+        ${STATUS_OPTIONS.map(s=>`<option value="${s}" ${d.status===s?'selected':''}>${s}</option>`).join('')}
+       </select>`
+    : statusBadgeHTML(d.status||'In Progress');
+  const uploadArea = isAdmin ? `
+    <label class="upload-zone" style="cursor:pointer;">
+      <div style="font-size:1.5rem;">📎</div>
+      <p>Click to attach a file to this project</p>
+      <input type="file" onchange="addProjectFile('${id}',this)" />
+      <div class="progress-bar" id="prog_proj_${id}"><div class="progress-bar-fill"></div></div>
+    </label>` : '';
+  const editFields = isAdmin ? `
+    <div class="project-fields" style="margin-bottom:16px;">
+      <div class="form-row"><label class="field-label">Business Need</label><textarea onchange="updateProjectField('${id}','need',this.value)">${d.need||''}</textarea></div>
+      <div class="form-row"><label class="field-label">Objective</label><textarea onchange="updateProjectField('${id}','objective',this.value)">${d.objective||''}</textarea></div>
+      <div class="form-row"><label class="field-label">Approach / Methodology</label><textarea onchange="updateProjectField('${id}','approach',this.value)">${d.approach||''}</textarea></div>
+      <div class="form-row"><label class="field-label">Outcome / Result</label><textarea onchange="updateProjectField('${id}','outcome',this.value)">${d.outcome||''}</textarea></div>
+      <div class="form-row"><label class="field-label">Tools Used</label><input type="text" value="${d.tools||''}" onchange="updateProjectField('${id}','tools',this.value)" placeholder="e.g. JIRA, Lucidchart, SQL" /></div>
+      <div class="form-row"><label class="field-label">Date / Period</label><input type="text" value="${d.period||''}" onchange="updateProjectField('${id}','period',this.value)" placeholder="e.g. Jan 2024 – Mar 2024" /></div>
+    </div>` : `
+    <div class="project-fields" style="margin-bottom:16px;">
+      ${d.need?`<div><span style="font-size:.73rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Business Need</span><p style="margin-top:4px;font-size:.87rem;">${d.need}</p></div>`:''}
+      ${d.objective?`<div><span style="font-size:.73rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Objective</span><p style="margin-top:4px;font-size:.87rem;">${d.objective}</p></div>`:''}
+      ${d.approach?`<div><span style="font-size:.73rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Approach</span><p style="margin-top:4px;font-size:.87rem;">${d.approach}</p></div>`:''}
+      ${d.outcome?`<div><span style="font-size:.73rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Outcome</span><p style="margin-top:4px;font-size:.87rem;">${d.outcome}</p></div>`:''}
+      ${d.tools?`<div><span style="font-size:.73rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Tools</span><p style="margin-top:4px;font-size:.87rem;">${d.tools}</p></div>`:''}
+      ${d.period?`<div><span style="font-size:.73rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Period</span><p style="margin-top:4px;font-size:.87rem;">${d.period}</p></div>`:''}
+    </div>`;
+  const titleField = isAdmin
+    ? `<input type="text" value="${(d.title||'Untitled Project').replace(/"/g,'&quot;')}" style="font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--navy);border:none;border-bottom:1px solid var(--border);background:transparent;padding:0;width:100%;outline:none;" onchange="updateProjectField('${id}','title',this.value)" onclick="event.stopPropagation()" />`
+    : `<strong>${d.title||'Untitled Project'}</strong>`;
+  const lastUpd = d.updatedAt ? `<span class="last-updated">Updated ${timeAgo(d.updatedAt)}</span>` : '';
+  wrap.innerHTML = `
+    <div class="accordion-head" onclick="toggleAcc(this)">
+      <div class="accordion-head-left">
+        ${titleField}
+        <span>${statusBadgeHTML(d.status||'In Progress')} ${d.period?'· '+d.period:''} ${d.tools?'· '+d.tools:''} ${lastUpd}</span>
+      </div>
+      <div class="accordion-actions" onclick="event.stopPropagation()">
+        ${statusSelect !== statusBadgeHTML(d.status||'In Progress') ? statusSelect : ''}
+        ${delBtn}
+        <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="accordion-body">
+      ${editFields}
+      <hr />
+      <div style="font-size:.79rem;font-weight:600;color:var(--navy);margin-bottom:8px;">Attached Files (${(d.files||[]).length})</div>
+      <div class="file-grid">${filesHtml||'<p style="font-size:.81rem;color:var(--muted);">No files attached yet.</p>'}</div>
+      ${uploadArea}
+    </div>`;
+  return wrap;
+}
+
+function toggleAcc(head) {
+  const body = head.nextElementSibling;
+  const chevron = head.querySelector('.chevron');
+  body.classList.toggle('open'); chevron.classList.toggle('open');
+}
+
+async function addProject() {
+  const title = prompt('Project title:'); if(!title) return;
+  await db.collection('projects').add({ title, need:'', objective:'', approach:'', outcome:'', tools:'', period:'', status:'In Progress', files:[], createdAt:firebase.firestore.FieldValue.serverTimestamp(), updatedAt:firebase.firestore.FieldValue.serverTimestamp() });
+  logActivity('📁','Added new project: '+title);
+  toast('Project created.','success'); renderEvidence();
+}
+async function updateProjectField(id, field, value) {
+  await db.collection('projects').doc(id).update({ [field]:value, updatedAt:firebase.firestore.FieldValue.serverTimestamp() });
+  if (field==='status') { logActivity('🔄',`Project status changed to: ${value}`); renderEvidence(); }
+}
+async function deleteProject(id) {
+  if(!confirmDel('Delete this project and all its files?')) return;
+  const doc = await db.collection('projects').doc(id).get();
+  for(const f of (doc.data().files||[])) { if(f.fullPath) await deleteStorageFile(f.fullPath); }
+  await db.collection('projects').doc(id).delete();
+  logActivity('🗑️','Deleted project: '+(doc.data().title||'Unknown'));
+  toast('Project deleted.'); renderEvidence();
+}
+async function addProjectFile(id, input) {
+  if(!input.files[0]) return;
+  const prog = document.getElementById('prog_proj_'+id);
+  try {
+    const fileData = await uploadFile(input.files[0],'projects/'+id,prog);
+    const doc = await db.collection('projects').doc(id).get();
+    const files = doc.data().files||[];
+    files.push(fileData);
+    await db.collection('projects').doc(id).update({ files, updatedAt:firebase.firestore.FieldValue.serverTimestamp() });
+    logActivity('📎','Uploaded file to project: '+fileData.name);
+    toast('File uploaded!','success'); renderEvidence();
+  } catch(e) { toast('Upload failed: '+e.message,'error'); }
+}
+async function deleteProjectFile(id, fileIdx) {
+  if(!confirmDel('Delete this file?')) return;
+  const doc = await db.collection('projects').doc(id).get();
+  const files = doc.data().files||[];
+  const f = files[fileIdx];
+  if(f&&f.fullPath) await deleteStorageFile(f.fullPath);
+  files.splice(fileIdx,1);
+  await db.collection('projects').doc(id).update({ files, updatedAt:firebase.firestore.FieldValue.serverTimestamp() });
+  logActivity('🗑️','Deleted file from project');
+  toast('File deleted.'); renderEvidence();
+}
+
+// ================================================================
+//  CERTIFICATIONS
+// ================================================================
+async function renderCertifications() {
+  const container = document.getElementById('certContainer');
+  container.innerHTML='<div class="loader"><div class="spinner"></div>Loading...</div>';
+  const snap = await db.collection('certifications').get();
+  const data = {}; snap.forEach(doc=>{ data[doc.id]=doc.data(); });
+  container.innerHTML='';
+  for(const cat of CERT_CATEGORIES) container.appendChild(buildCertAccordion(cat,data[safeId(cat)]||{files:[]}));
+}
+function buildCertAccordion(cat,d) {
+  const wrap = document.createElement('div'); wrap.className='accordion';
+  const filesHtml = (d.files||[]).map((f,fi)=>fileCardHTML(f,`deleteCertFile('${safeId(cat)}',${fi})`)).join('');
+  const uploadArea = isAdmin ? `
+    <label class="upload-zone" style="cursor:pointer;margin-top:14px;">
+      <div style="font-size:1.4rem;">📜</div>
+      <p>Upload certificate to this category</p>
+      <input type="file" onchange="addCertFile('${safeId(cat)}',this)" />
+      <div class="progress-bar" id="prog_cert_${safeId(cat)}"><div class="progress-bar-fill"></div></div>
+    </label>` : '';
+  wrap.innerHTML=`
+    <div class="accordion-head" onclick="toggleAcc(this)">
+      <div class="accordion-head-left"><strong>${cat}</strong><span>${(d.files||[]).length} file(s)</span></div>
+      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="accordion-body">
+      <div class="file-grid">${filesHtml||'<p style="font-size:.81rem;color:var(--muted);">No files yet.</p>'}</div>
+      ${uploadArea}
+    </div>`;
+  return wrap;
+}
+async function addCertFile(catId,input) {
+  if(!input.files[0]) return;
+  const prog = document.getElementById('prog_cert_'+catId);
+  try {
+    const fileData = await uploadFile(input.files[0],'certifications/'+catId,prog);
+    const ref = db.collection('certifications').doc(catId);
+    const existing = (await ref.get()).data()||{files:[]};
+    existing.files = existing.files||[];
+    existing.files.push(fileData);
+    await ref.set(existing);
+    logActivity('📜','Uploaded certificate: '+fileData.name);
+    toast('Certificate uploaded!','success'); renderCertifications();
+  } catch(e) { toast('Upload failed: '+e.message,'error'); }
+}
+async function deleteCertFile(catId,fileIdx) {
+  if(!confirmDel('Delete this certificate?')) return;
+  const ref = db.collection('certifications').doc(catId);
+  const data = (await ref.get()).data()||{files:[]};
+  const f = data.files[fileIdx];
+  if(f&&f.fullPath) await deleteStorageFile(f.fullPath);
+  data.files.splice(fileIdx,1);
+  await ref.set(data);
+  logActivity('🗑️','Deleted certificate file');
+  toast('Certificate deleted.'); renderCertifications();
+}
+
+// ================================================================
+//  PRESENTATIONS
+// ================================================================
+async function renderPresentations() {
+  const container = document.getElementById('presContainer');
+  container.innerHTML='<div class="loader"><div class="spinner"></div>Loading...</div>';
+  const snap = await db.collection('presentations').orderBy('createdAt','desc').get();
+  if(snap.empty){ container.innerHTML='<div class="empty">No presentation sections yet.'+(isAdmin?' Click "+ Add Section".':'')+'</div>'; return; }
+  container.innerHTML='';
+  snap.forEach(doc=>container.appendChild(buildPresAccordion(doc.id,doc.data())));
+}
+function buildPresAccordion(id,d) {
+  const wrap=document.createElement('div'); wrap.className='accordion';
+  const filesHtml=(d.files||[]).map((f,fi)=>fileCardHTML(f,`deletePresFile('${id}',${fi})`)).join('');
+  const delBtn=isAdmin?`<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deletePres('${id}')">🗑️</button>`:'';
+  const uploadArea=isAdmin?`
+    <label class="upload-zone" style="cursor:pointer;margin-top:14px;">
+      <div style="font-size:1.4rem;">📽️</div><p>Upload a file to this section</p>
+      <input type="file" onchange="addPresFile('${id}',this)" />
+      <div class="progress-bar" id="prog_pres_${id}"><div class="progress-bar-fill"></div></div>
+    </label>`:'';
+  wrap.innerHTML=`
+    <div class="accordion-head" onclick="toggleAcc(this)">
+      <div class="accordion-head-left"><strong>${d.name||'Section'}</strong><span>${(d.files||[]).length} file(s)</span></div>
+      <div class="accordion-actions" onclick="event.stopPropagation()">${delBtn}
+        <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="accordion-body">
+      <div class="file-grid">${filesHtml||'<p style="font-size:.81rem;color:var(--muted);">No files yet.</p>'}</div>
+      ${uploadArea}
+    </div>`;
+  return wrap;
+}
+async function addPresCategory() { const name=prompt('Section name:'); if(!name) return; await db.collection('presentations').add({name,files:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()}); logActivity('📽️','Added presentation section: '+name); toast('Section created.','success'); renderPresentations(); }
+async function deletePres(id) {
+  if(!confirmDel('Delete this section and all files?')) return;
+  const doc=await db.collection('presentations').doc(id).get();
+  for(const f of (doc.data().files||[])) { if(f.fullPath) await deleteStorageFile(f.fullPath); }
+  await db.collection('presentations').doc(id).delete();
+  logActivity('🗑️','Deleted presentation section');
+  toast('Section deleted.'); renderPresentations();
+}
+async function addPresFile(id,input) {
+  if(!input.files[0]) return;
+  const prog=document.getElementById('prog_pres_'+id);
+  try {
+    const fileData=await uploadFile(input.files[0],'presentations/'+id,prog);
+    const ref=db.collection('presentations').doc(id);
+    const d=(await ref.get()).data(); const files=d.files||[]; files.push(fileData);
+    await ref.update({files});
+    logActivity('📎','Uploaded presentation file: '+fileData.name);
+    toast('File uploaded!','success'); renderPresentations();
+  } catch(e){ toast('Upload failed: '+e.message,'error'); }
+}
+async function deletePresFile(id,fi) {
+  if(!confirmDel('Delete this file?')) return;
+  const ref=db.collection('presentations').doc(id); const d=(await ref.get()).data();
+  const f=d.files[fi]; if(f&&f.fullPath) await deleteStorageFile(f.fullPath);
+  d.files.splice(fi,1); await ref.update({files:d.files});
+  logActivity('🗑️','Deleted presentation file');
+  toast('File deleted.'); renderPresentations();
+}
+
+// ================================================================
+//  SKILLS
+// ================================================================
+const SKILL_DEFAULTS = [
+  {name:'Requirements Elicitation',level:4,category:'BA Core'},
+  {name:'Process Mapping / BPMN',level:3,category:'BA Core'},
+  {name:'Stakeholder Management',level:4,category:'BA Core'},
+  {name:'Agile / Scrum',level:3,category:'Methodology'},
+  {name:'SQL & Data Analysis',level:3,category:'Technical'},
+  {name:'Power BI',level:2,category:'Technical'},
+  {name:'JIRA & Confluence',level:4,category:'Tools'},
+  {name:'MS Visio / Lucidchart',level:3,category:'Tools'},
+];
+
+async function renderSkills() {
+  const container = document.getElementById('skillsContainer');
+  container.innerHTML='<div class="loader"><div class="spinner"></div>Loading...</div>';
+  const snap = await db.collection('skills').orderBy('category').get();
+  if(snap.empty && isAdmin) {
+    // seed defaults
+    const batch=db.batch();
+    SKILL_DEFAULTS.forEach(s=>batch.set(db.collection('skills').doc(),{...s,createdAt:firebase.firestore.FieldValue.serverTimestamp()}));
+    await batch.commit();
+    return renderSkills();
+  }
+  if(snap.empty){ container.innerHTML='<div class="empty">No skills added yet.'+(isAdmin?' Click "+ Add Skill".':'')+'</div>'; return; }
+  container.innerHTML='';
+  const categories = {};
+  snap.forEach(doc=>{ const d=doc.data(); if(!categories[d.category]) categories[d.category]=[]; categories[d.category].push({id:doc.id,...d}); });
+  for(const [cat,skills] of Object.entries(categories)) {
+    const section = document.createElement('div');
+    section.className='card';
+    section.style.marginBottom='20px';
+    section.innerHTML=`<h3 style="font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:18px;font-size:1rem;">${cat}</h3>`;
+    skills.forEach(s=>{
+      const pct = Math.round((s.level/5)*100);
+      const stars = '★'.repeat(s.level)+'☆'.repeat(5-s.level);
+      const delBtn=isAdmin?`<button class="btn btn-danger btn-sm" onclick="deleteSkill('${s.id}')">🗑️</button>`:'';
+      const levelCtrl=isAdmin?`<select style="width:auto;font-size:.75rem;padding:3px 8px;" onchange="updateSkill('${s.id}','level',parseInt(this.value))"><option value="1" ${s.level===1?'selected':''}>★ Beginner</option><option value="2" ${s.level===2?'selected':''}>★★ Basic</option><option value="3" ${s.level===3?'selected':''}>★★★ Intermediate</option><option value="4" ${s.level===4?'selected':''}>★★★★ Advanced</option><option value="5" ${s.level===5?'selected':''}>★★★★★ Expert</option></select>`:'<span class="skill-stars">'+stars+'</span>';
+      const row=document.createElement('div');
+      row.className='skill-row';
+      row.innerHTML=`
+        <div class="skill-label">${isAdmin?`<input type="text" value="${s.name}" style="border:none;border-bottom:1px solid var(--border);background:transparent;padding:0;font-size:.83rem;font-weight:600;color:var(--text);width:100%;" onchange="updateSkill('${s.id}','name',this.value)" />`:s.name}</div>
+        <div class="skill-bar"><div class="skill-fill" style="width:${pct}%"></div></div>
+        <div style="display:flex;align-items:center;gap:8px;">${levelCtrl}${delBtn}</div>`;
+      section.appendChild(row);
+    });
+    container.appendChild(section);
+  }
+}
+async function addSkill() {
+  const name=prompt('Skill name:'); if(!name) return;
+  const cat=prompt('Category (e.g. BA Core, Technical, Tools):','BA Core');
+  await db.collection('skills').add({name,level:3,category:cat||'General',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  logActivity('⚡','Added skill: '+name);
+  toast('Skill added.','success'); renderSkills();
+}
+async function updateSkill(id,field,value) { await db.collection('skills').doc(id).update({[field]:value}); if(field==='level') renderSkills(); }
+async function deleteSkill(id) {
+  if(!confirmDel('Delete this skill?')) return;
+  await db.collection('skills').doc(id).delete();
+  logActivity('🗑️','Deleted a skill');
+  toast('Skill deleted.'); renderSkills();
+}
+
+// ================================================================
+//  GLOSSARY
+// ================================================================
+async function renderGlossary() {
+  const container=document.getElementById('glossaryContainer');
+  container.innerHTML='<div class="loader"><div class="spinner"></div>Loading...</div>';
+  const snap=await db.collection('glossary').orderBy('term').get();
+  allGlossary=[];
+  snap.forEach(doc=>allGlossary.push({id:doc.id,...doc.data()}));
+  displayGlossary(allGlossary);
+}
+function displayGlossary(items) {
+  const container=document.getElementById('glossaryContainer');
+  if(!items.length){ container.innerHTML='<div class="empty">No glossary terms yet.'+(isAdmin?' Click "+ Add Term" or use "✨ Auto-fill from Projects".':'')+'</div>'; return; }
+  container.innerHTML='';
+  items.forEach(d=>{
+    const isAuto=d.source==='auto';
+    const delBtn=isAdmin?`<button class="btn btn-danger btn-sm" onclick="deleteGlossaryTerm('${d.id}')">🗑️</button>`:'';
+    const termEl=isAdmin?`<input type="text" value="${(d.term||'').replace(/"/g,'&quot;')}" onchange="updateGlossaryTerm('${d.id}','term',this.value)" />`:`<div class="glossary-term">${d.term||''}</div>`;
+    const defEl=isAdmin?`<textarea onchange="updateGlossaryTerm('${d.id}','definition',this.value)">${d.definition||''}</textarea>`:`<div class="glossary-def">${d.definition||''}</div>`;
+    const autoTag=isAuto?`<span style="font-size:.68rem;color:var(--gold);font-weight:600;display:block;margin-top:4px;">✨ Auto-generated</span>`:'';
+    const div=document.createElement('div'); div.className='glossary-item';
+    div.innerHTML=`<div>${termEl}${autoTag}</div>${defEl}<div>${delBtn}</div>`;
+    container.appendChild(div);
+  });
+}
+function filterGlossary(query) {
+  const q=query.toLowerCase();
+  displayGlossary(allGlossary.filter(d=>(d.term||'').toLowerCase().includes(q)||(d.definition||'').toLowerCase().includes(q)));
+}
+async function addGlossaryTerm() {
+  const term=prompt('Term:'); if(!term) return;
+  await db.collection('glossary').add({term,definition:'',source:'manual',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  logActivity('📖','Added glossary term: '+term);
+  toast('Term added.','success'); renderGlossary();
+}
+async function updateGlossaryTerm(id,field,value) { await db.collection('glossary').doc(id).update({[field]:value}); }
+async function deleteGlossaryTerm(id) {
+  if(!confirmDel('Delete this term?')) return;
+  await db.collection('glossary').doc(id).delete();
+  logActivity('🗑️','Deleted glossary term');
+  toast('Term deleted.'); renderGlossary();
+}
+
+// ================================================================
+//  AI AUTO-FILL GLOSSARY
+// ================================================================
+const BA_DEFINITIONS = {
+  // ── Abbreviations & Acronyms ──
+  'ba':    'Business Analyst — a professional who analyses business needs and proposes solutions.',
+  'bpm':   'Business Process Management — a discipline of managing and improving business processes.',
+  'bpmn':  'Business Process Model and Notation — a standard graphical notation for modelling business processes.',
+  'crm':   'Customer Relationship Management — software used to manage interactions with customers.',
+  'erp':   'Enterprise Resource Planning — integrated software for managing core business processes.',
+  'etl':   'Extract, Transform, Load — a data pipeline process for moving data between systems.',
+  'uat':   'User Acceptance Testing — testing performed by end users to validate a system meets requirements.',
+  'uml':   'Unified Modelling Language — a standardised way to visualise system design.',
+  'ui':    'User Interface — the visual elements through which a user interacts with a system.',
+  'ux':    'User Experience — the overall experience a user has when interacting with a product.',
+  'api':   'Application Programming Interface — a set of rules allowing systems to communicate with each other.',
+  'sql':   'Structured Query Language — used to manage and query relational databases.',
+  'bi':    'Business Intelligence — technologies and strategies for analysing business data.',
+  'kpi':   'Key Performance Indicator — a measurable value showing how effectively an objective is being met.',
+  'roi':   'Return on Investment — a measure of the profitability or benefit of an investment.',
+  'sla':   'Service Level Agreement — a contract defining expected service standards between parties.',
+  'mvp':   'Minimum Viable Product — the simplest version of a product that delivers core value.',
+  'poc':   'Proof of Concept — a demonstration to verify that a concept or idea is feasible.',
+  'rfp':   'Request for Proposal — a document requesting vendors to submit proposals for a project.',
+  'sap':   'Systems, Applications & Products — a leading enterprise resource planning software by SAP SE.',
+  'sdlc':  'Software Development Life Cycle — a structured process for planning, creating, and testing software.',
+  'jira':  'A project management and issue-tracking tool widely used in agile development teams.',
+  'nba':   'Not applicable as a BA acronym; in business context often refers to Next Best Action — a strategy for personalising customer interactions.',
+  'hr':    'Human Resources — the department responsible for managing employee-related functions.',
+  'it':    'Information Technology — the use of computers and systems to store, process, and communicate data.',
+  'pm':    'Project Manager — the person responsible for planning and executing a project.',
+  'pmo':   'Project Management Office — a centralised team that standardises project management practices.',
+  'qa':    'Quality Assurance — processes to ensure products and services meet defined quality standards.',
+  'rpa':   'Robotic Process Automation — software that automates repetitive, rule-based tasks.',
+  'sow':   'Statement of Work — a document that defines the work to be performed in a project.',
+  'wbs':   'Work Breakdown Structure — a hierarchical decomposition of project deliverables into tasks.',
+  'ai':    'Artificial Intelligence — the simulation of human intelligence processes by computer systems.',
+  'ml':    'Machine Learning — a subset of AI where systems learn from data to improve performance.',
+  // ── Tools ──
+  'power bi':    'A Microsoft business analytics tool used to visualise data and share insights.',
+  'excel':       'Microsoft Excel — a spreadsheet application widely used for data analysis and reporting.',
+  'confluence':  'A team collaboration wiki tool used to create and share project documentation.',
+  'lucidchart':  'A web-based diagramming tool for creating flowcharts, process maps, and diagrams.',
+  'ms visio':    'Microsoft Visio — a diagramming application for creating flowcharts and process maps.',
+  'draw.io':     'A free web-based diagramming tool for creating flowcharts and process models.',
+  'trello':      'A visual project management tool that uses boards and cards to organise tasks.',
+  'slack':       'A team communication and collaboration platform widely used in workplaces.',
+  // ── Key BA Terms ──
+  'approach':    'The methodology or strategy adopted to execute a project or solve a business problem.',
+  'outcome':     'The measurable result or change produced by a project or initiative.',
+  'objective':   'A specific, measurable goal that a project or business initiative aims to achieve.',
+  'stakeholder': 'Any individual or group that has an interest in or is affected by a project.',
+  'agile':       'An iterative approach to project management that delivers work in short cycles called sprints.',
+  'scrum':       'An agile framework organising work into time-boxed iterations called sprints.',
+  'sprint':      'A fixed time period (usually 1–4 weeks) in which a scrum team completes planned work.',
+  'backlog':     'A prioritised list of features or tasks to be completed in future development cycles.',
+  'capitec':     'Capitec Bank — a South African retail bank known for its simplified, client-centric model.',
+};
+function extractTermsFromProject(d) {
+  const terms = new Set();
+  if (d.title && d.title.trim() && d.title !== 'Untitled Project') terms.add(d.title.trim());
+  const allText = [d.title, d.need, d.objective, d.approach, d.outcome, d.tools, d.period].filter(Boolean).join(' ');
+  const lowerText = allText.toLowerCase();
+  // Match known definitions
+  for (const term of Object.keys(BA_DEFINITIONS)) {
+    if (lowerText.includes(term)) terms.add(term);
+  }
+  // Extract uppercase abbreviations (2-5 letters like SAP, KPI, UAT, BPMN)
+  const abbrevMatches = allText.match(/\b[A-Z]{2,5}\b/g) || [];
+  abbrevMatches.forEach(abbr => {
+    const key = abbr.toLowerCase();
+    if (BA_DEFINITIONS[key]) terms.add(key);
+  });
+  // Extract tool names from comma-separated tools field
+  if (d.tools) d.tools.split(/[,\/·\-]/).map(t => t.trim()).filter(t => t.length > 1).forEach(t => terms.add(t.toLowerCase()));
+  return [...terms];
+}
+async function autoFillGlossary() {
+  if(!isAdmin) return;
+  toast('Analysing projects... ✨','');
+  const existingSnap=await db.collection('glossary').get();
+  const existingTerms=new Set();
+  existingSnap.forEach(doc=>existingTerms.add((doc.data().term||'').toLowerCase().trim()));
+  const projSnap=await db.collection('projects').get();
+  const newTerms=[];
+  projSnap.forEach(doc=>{
+    const terms=extractTermsFromProject(doc.data());
+    for(const term of terms) {
+      const key=term.toLowerCase().trim();
+      if(!existingTerms.has(key)) {
+        existingTerms.add(key);
+        const definition=BA_DEFINITIONS[key]||`Referenced in project: "${doc.data().title||'Unknown'}". ${doc.data().need?'Context: '+doc.data().need.substring(0,120):''}`.trim();
+        newTerms.push({term,definition,source:'auto',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      }
+    }
+  });
+  if(!newTerms.length){ toast('Glossary is already up to date.',''); return; }
+  const batch=db.batch();
+  for(const t of newTerms) batch.set(db.collection('glossary').doc(),t);
+  await batch.commit();
+  logActivity('✨',`Auto-filled ${newTerms.length} glossary term(s) from projects`);
+  toast(`✨ ${newTerms.length} term(s) auto-added!`,'success'); renderGlossary();
+}
+
+// ================================================================
+//  MENTORSHIP
+// ================================================================
+async function renderMentorship() {
+  const container=document.getElementById('mentorshipContainer');
+  container.innerHTML='<div class="loader"><div class="spinner"></div>Loading...</div>';
+  const snap=await db.collection('mentorship').orderBy('createdAt','desc').get();
+  if(snap.empty){ container.innerHTML='<div class="empty">No mentorship entries yet.'+(isAdmin?' Click "+ Add Entry".':'')+'</div>'; return; }
+  container.innerHTML='';
+  snap.forEach(doc=>{
+    const d=doc.data();
+    const delBtn=isAdmin?`<button class="btn btn-danger btn-sm" onclick="deleteMentorship('${doc.id}')" style="position:absolute;top:16px;right:16px;">🗑️ Delete</button>`:'';
+    const div=document.createElement('div'); div.className='mentorship-card'; div.style.position='relative';
+    if(isAdmin){
+      div.innerHTML=`${delBtn}
+        <div class="form-row"><label class="field-label">Mentor / Session Title</label><input type="text" value="${d.title||''}" onchange="updateMentorship('${doc.id}','title',this.value)" /></div>
+        <div class="project-fields">
+          <div class="form-row"><label class="field-label">Date</label><input type="text" value="${d.date||''}" onchange="updateMentorship('${doc.id}','date',this.value)" placeholder="e.g. 15 Jan 2024" /></div>
+          <div class="form-row"><label class="field-label">Duration</label><input type="text" value="${d.duration||''}" onchange="updateMentorship('${doc.id}','duration',this.value)" placeholder="e.g. 1 hour" /></div>
+        </div>
+        <div class="form-row"><label class="field-label">Key Learnings / Notes</label><textarea rows="4" onchange="updateMentorship('${doc.id}','notes',this.value)">${d.notes||''}</textarea></div>
+        <div class="form-row"><label class="field-label">Action Items</label><textarea rows="2" onchange="updateMentorship('${doc.id}','actions',this.value)">${d.actions||''}</textarea></div>`;
+    } else {
+      div.innerHTML=`
+        <div style="font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:8px;">${d.title||'Mentorship Session'}</div>
+        <div style="font-size:.79rem;color:var(--muted);margin-bottom:12px;">${d.date||''} ${d.duration?'· '+d.duration:''}</div>
+        ${d.notes?`<div style="margin-bottom:10px;"><span style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);">Key Learnings</span><p style="margin-top:4px;font-size:.87rem;line-height:1.65;">${d.notes}</p></div>`:''}
+        ${d.actions?`<div><span style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);">Action Items</span><p style="margin-top:4px;font-size:.87rem;line-height:1.65;">${d.actions}</p></div>`:''}`;
+    }
+    container.appendChild(div);
+  });
+}
+async function addMentorship() {
+  await db.collection('mentorship').add({title:'New Session',date:'',duration:'',notes:'',actions:'',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  logActivity('🤝','Added mentorship entry');
+  toast('Entry added.','success'); renderMentorship();
+}
+async function updateMentorship(id,field,value) { await db.collection('mentorship').doc(id).update({[field]:value}); }
+async function deleteMentorship(id) {
+  if(!confirmDel('Delete this entry?')) return;
+  await db.collection('mentorship').doc(id).delete();
+  logActivity('🗑️','Deleted mentorship entry');
+  toast('Entry deleted.'); renderMentorship();
+}
+
+// ================================================================
+//  CV & COVER LETTER
+// ================================================================
+async function renderCV() {
+  const slot=document.getElementById('cvSlot');
+  const doc=await db.collection('documents').doc('cv').get();
+  if(doc.exists&&doc.data().url){
+    const d=doc.data();
+    const delBtn=isAdmin?`<button class="btn btn-danger btn-sm" onclick="deleteCV()">🗑️ Remove CV</button>`:'';
+    slot.innerHTML=`<div class="cv-slot has-file">
+      <div style="font-size:2.4rem;margin-bottom:10px;">📄</div>
+      <div style="font-weight:600;color:var(--navy);margin-bottom:6px;">${d.name||'CV'}</div>
+      ${formatBytes(d.size)?`<div style="font-size:.73rem;color:var(--muted);margin-bottom:14px;">${formatBytes(d.size)}</div>`:''}
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="openLightbox('${d.url}','${d.name}','application/pdf')">👁 Preview</button>
+        <a href="${d.url}" target="_blank" class="btn btn-ghost">Open</a>
+        <a href="${d.url}" download="${d.name}" class="btn btn-ghost">↓ Download</a>
+        ${delBtn}
+      </div></div>`;
+  } else {
+    slot.innerHTML=`<div class="cv-slot"><div style="font-size:2rem;opacity:.4;">📄</div><p style="color:var(--muted);margin-top:8px;font-size:.87rem;">No CV uploaded yet.</p></div>`;
+  }
+}
+async function uploadCV(input) {
+  if(!input.files[0]) return;
+  try {
+    toast('Uploading CV...','');
+    const fileData=await uploadFile(input.files[0],'documents');
+    await db.collection('documents').doc('cv').set(fileData);
+    logActivity('📄','Uploaded CV: '+fileData.name);
+    toast('CV uploaded!','success'); renderCV(); updateProgressTracker();
+  } catch(e){ toast('Upload failed: '+e.message,'error'); }
+}
+async function deleteCV() {
+  if(!confirmDel('Remove CV?')) return;
+  const doc=await db.collection('documents').doc('cv').get();
+  if(doc.exists&&doc.data().fullPath) await deleteStorageFile(doc.data().fullPath);
+  await db.collection('documents').doc('cv').delete();
+  logActivity('🗑️','Removed CV');
+  toast('CV removed.'); renderCV(); updateProgressTracker();
+}
+async function renderCoverLetter() {
+  const slot=document.getElementById('clSlot');
+  const doc=await db.collection('documents').doc('coverletter').get();
+  if(doc.exists&&doc.data().url){
+    const d=doc.data();
+    const delBtn=isAdmin?`<button class="btn btn-danger btn-sm" onclick="deleteCoverLetter()">🗑️ Remove</button>`:'';
+    slot.innerHTML=`<div class="cv-slot has-file">
+      <div style="font-size:2.4rem;margin-bottom:10px;">✉️</div>
+      <div style="font-weight:600;color:var(--navy);margin-bottom:6px;">${d.name||'Cover Letter'}</div>
+      ${formatBytes(d.size)?`<div style="font-size:.73rem;color:var(--muted);margin-bottom:14px;">${formatBytes(d.size)}</div>`:''}
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="openLightbox('${d.url}','${d.name}','application/pdf')">👁 Preview</button>
+        <a href="${d.url}" target="_blank" class="btn btn-ghost">Open</a>
+        <a href="${d.url}" download="${d.name}" class="btn btn-ghost">↓ Download</a>
+        ${delBtn}
+      </div></div>`;
+  } else {
+    slot.innerHTML=`<div class="cv-slot"><div style="font-size:2rem;opacity:.4;">✉️</div><p style="color:var(--muted);margin-top:8px;font-size:.87rem;">No Cover Letter uploaded yet.</p></div>`;
+  }
+}
+async function uploadCoverLetter(input) {
+  if(!input.files[0]) return;
+  try {
+    toast('Uploading Cover Letter...','');
+    const fileData=await uploadFile(input.files[0],'documents');
+    await db.collection('documents').doc('coverletter').set(fileData);
+    logActivity('✉️','Uploaded Cover Letter: '+fileData.name);
+    toast('Cover Letter uploaded!','success'); renderCoverLetter(); updateProgressTracker();
+  } catch(e){ toast('Upload failed: '+e.message,'error'); }
+}
+async function deleteCoverLetter() {
+  if(!confirmDel('Remove Cover Letter?')) return;
+  const doc=await db.collection('documents').doc('coverletter').get();
+  if(doc.exists&&doc.data().fullPath) await deleteStorageFile(doc.data().fullPath);
+  await db.collection('documents').doc('coverletter').delete();
+  logActivity('🗑️','Removed Cover Letter');
+  toast('Cover Letter removed.'); renderCoverLetter(); updateProgressTracker();
+}
+
+// ================================================================
+//  COURSES & LEARNING
+// ================================================================
+let allCourses = [];
+
+async function renderCourses() {
+  const container = document.getElementById('coursesContainer');
+  if (!container) return;
+  container.innerHTML = '<div class="loader"><div class="spinner"></div>Loading...</div>';
+  const snap = await db.collection('courses').orderBy('createdAt','desc').get();
+  allCourses = [];
+  snap.forEach(doc => allCourses.push({ id: doc.id, ...doc.data() }));
+  displayCourses(allCourses);
+}
+
+function displayCourses(courses) {
+  const container = document.getElementById('coursesContainer');
+  if (!courses.length) {
+    container.innerHTML = '<div class="empty">No courses added yet.' + (isAdmin ? ' Click "+ Add Course" to get started.' : '') + '</div>';
+    return;
+  }
+  container.innerHTML = '';
+  courses.forEach(d => container.appendChild(buildCourseCard(d.id, d)));
+}
+
+function filterCourses(query) {
+  const q = query.toLowerCase();
+  displayCourses(allCourses.filter(d =>
+    (d.title||'').toLowerCase().includes(q) ||
+    (d.institution||'').toLowerCase().includes(q) ||
+    (d.summary||'').toLowerCase().includes(q) ||
+    (d.keyLearnings||'').toLowerCase().includes(q)
+  ));
+}
+
+function buildCourseCard(id, d) {
+  const wrap = document.createElement('div');
+  wrap.className = 'accordion';
+
+  // Institution colour coding
+  const instColors = {
+    'udemy': { bg:'#a435f0', label:'Udemy' },
+    'mindworx': { bg:'#0066cc', label:'Mindworx' },
+    'coursera': { bg:'#0056d3', label:'Coursera' },
+    'linkedin learning': { bg:'#0077b5', label:'LinkedIn Learning' },
+    'alison': { bg:'#ff6600', label:'Alison' },
+  };
+  const instKey = (d.institution||'').toLowerCase();
+  const instColor = Object.keys(instColors).find(k => instKey.includes(k));
+  const instStyle = instColor
+    ? `background:${instColors[instColor].bg};color:#fff;`
+    : 'background:var(--navy);color:#fff;';
+
+  const statusBadge = statusBadgeHTML(d.status || 'In Progress');
+
+  const delBtn = isAdmin ? `<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteCourse('${id}')">🗑️</button>` : '';
+  const statusSelect = isAdmin
+    ? `<select style="width:auto;font-size:.75rem;padding:3px 8px;" onchange="updateCourse('${id}','status',this.value)" onclick="event.stopPropagation()">
+        ${STATUS_OPTIONS.map(s => `<option value="${s}" ${d.status===s?'selected':''}>${s}</option>`).join('')}
+       </select>`
+    : '';
+
+  // Topics as tags
+  const topicTags = (d.topics||'').split('\n').filter(t=>t.trim()).map(t =>
+    `<span class="tag tag-navy" style="margin:2px;">${t.trim()}</span>`
+  ).join('');
+
+  // Key learnings as bullet list
+  const learningsList = (d.keyLearnings||'').split('\n').filter(l=>l.trim()).map(l =>
+    `<li style="font-size:.87rem;color:var(--text);margin-bottom:5px;line-height:1.5;">${l.trim()}</li>`
+  ).join('');
+
+  const editFields = isAdmin ? `
+    <div class="project-fields" style="margin-bottom:16px;">
+      <div class="form-row">
+        <label class="field-label">Institution / Platform</label>
+        <input type="text" value="${(d.institution||'').replace(/"/g,'&quot;')}" onchange="updateCourse('${id}','institution',this.value)" placeholder="e.g. Udemy, Mindworx, Coursera" />
+      </div>
+      <div class="form-row">
+        <label class="field-label">Duration / Period</label>
+        <input type="text" value="${(d.period||'').replace(/"/g,'&quot;')}" onchange="updateCourse('${id}','period',this.value)" placeholder="e.g. Jan 2024 – Mar 2024 · 40 hours" />
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="field-label">Course Summary <span style="font-weight:400;color:var(--muted);">— What the course covered overall</span></label>
+      <textarea rows="4" onchange="updateCourse('${id}','summary',this.value)" placeholder="Describe what this course covered, its purpose and scope...">${d.summary||''}</textarea>
+    </div>
+    <div class="form-row">
+      <label class="field-label">Topics Covered <span style="font-weight:400;color:var(--muted);">— One topic per line</span></label>
+      <textarea rows="5" onchange="updateCourse('${id}','topics',this.value)" placeholder="Requirements Elicitation&#10;Use Case Modelling&#10;Agile Methodology&#10;Stakeholder Analysis">${d.topics||''}</textarea>
+    </div>
+    <div class="form-row">
+      <label class="field-label">Key Learnings <span style="font-weight:400;color:var(--muted);">— One learning per line</span></label>
+      <textarea rows="5" onchange="updateCourse('${id}','keyLearnings',this.value)" placeholder="Learned how to write clear user stories&#10;Understood the difference between AS-IS and TO-BE&#10;Gained hands-on experience with BPMN">${d.keyLearnings||''}</textarea>
+    </div>` : `
+    <div style="margin-bottom:16px;">
+      <p style="font-size:.87rem;line-height:1.7;color:var(--text);">${d.summary||'<em style="color:var(--muted);">No summary added.</em>'}</p>
+    </div>
+    ${topicTags ? `
+    <div style="margin-bottom:16px;">
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px;">Topics Covered</div>
+      <div>${topicTags}</div>
+    </div>` : ''}
+    ${learningsList ? `
+    <div>
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px;">Key Learnings</div>
+      <ul style="padding-left:18px;">${learningsList}</ul>
+    </div>` : ''}`;
+
+  const titleField = isAdmin
+    ? `<input type="text" value="${(d.title||'').replace(/"/g,'&quot;')}" style="font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--navy);border:none;border-bottom:1px solid var(--border);background:transparent;padding:0;width:100%;outline:none;" onchange="updateCourse('${id}','title',this.value)" onclick="event.stopPropagation()" />`
+    : `<strong>${d.title||'Untitled Course'}</strong>`;
+
+  wrap.innerHTML = `
+    <div class="accordion-head" onclick="toggleAcc(this)">
+      <div class="accordion-head-left">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          ${d.institution ? `<span style="font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:20px;${instStyle}">${d.institution}</span>` : ''}
+          ${titleField}
+        </div>
+        <span>${statusBadge} ${d.period ? '· ' + d.period : ''}</span>
+      </div>
+      <div class="accordion-actions" onclick="event.stopPropagation()">
+        ${statusSelect}
+        ${delBtn}
+        <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="accordion-body">
+      ${editFields}
+    </div>`;
+  return wrap;
+}
+
+async function addCourse() {
+  const title = prompt('Course name:'); if (!title) return;
+  const institution = prompt('Institution / Platform (e.g. Udemy, Mindworx):') || '';
+  await db.collection('courses').add({
+    title, institution, period: '', summary: '', topics: '', keyLearnings: '',
+    status: 'In Progress', createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  logActivity('📚', 'Added course: ' + title + (institution ? ' @ ' + institution : ''));
+  toast('Course added! Fill in the details inside.', 'success');
+  renderCourses();
+}
+
+async function updateCourse(id, field, value) {
+  await db.collection('courses').doc(id).update({ [field]: value });
+  if (field === 'status') { logActivity('🔄', 'Course status updated to: ' + value); renderCourses(); }
+}
+
+async function deleteCourse(id) {
+  if (!confirmDel('Delete this course?')) return;
+  const doc = await db.collection('courses').doc(id).get();
+  await db.collection('courses').doc(id).delete();
+  logActivity('🗑️', 'Deleted course: ' + (doc.data().title || 'Unknown'));
+  toast('Course deleted.'); renderCourses();
+}
+
+
+// ================================================================
+//  PROFESSIONAL SUMMARY
+// ================================================================
+async function renderSummary() {
+  const doc = await db.collection('summary').doc('main').get();
+  const text = doc.exists ? (doc.data().content || '') : '';
+  const textEl = document.getElementById('summaryText');
+  const emptyEl = document.getElementById('summaryEmpty');
+  const textarea = document.getElementById('summaryTextarea');
+  if (textEl) textEl.textContent = text;
+  if (emptyEl) emptyEl.style.display = text ? 'none' : 'block';
+  if (textEl) textEl.style.display = text ? 'block' : 'none';
+  if (textarea) textarea.value = text;
+}
+
+function editSummary() {
+  const text = document.getElementById('summaryText').textContent || '';
+  document.getElementById('summaryTextarea').value = text;
+  document.getElementById('summaryViewMode').style.display = 'none';
+  document.getElementById('summaryEditMode').style.display = 'block';
+  document.getElementById('summaryAdminEdit').style.display = 'none';
+}
+
+function cancelSummaryEdit() {
+  document.getElementById('summaryViewMode').style.display = 'block';
+  document.getElementById('summaryEditMode').style.display = 'none';
+  document.getElementById('summaryAdminEdit').style.display = isAdmin ? 'block' : 'none';
+}
+
+async function saveSummary() {
+  const text = document.getElementById('summaryTextarea').value.trim();
+  if (!text) { toast('Please write something before saving.', 'error'); return; }
+  await db.collection('summary').doc('main').set({
+    content: text,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  logActivity('📝', 'Updated Professional Summary');
+  toast('Professional Summary saved! ✅', 'success');
+  document.getElementById('summaryViewMode').style.display = 'block';
+  document.getElementById('summaryEditMode').style.display = 'none';
+  document.getElementById('summaryAdminEdit').style.display = isAdmin ? 'block' : 'none';
+  renderSummary();
+}
+
+// ================================================================
+//  REFERENCES
+// ================================================================
+async function renderReferences() {
+  const container = document.getElementById('referencesContainer');
+  if (!container) return;
+  container.innerHTML = '<div class="loader"><div class="spinner"></div>Loading...</div>';
+  const snap = await db.collection('references').orderBy('createdAt', 'desc').get();
+  if (snap.empty) {
+    container.innerHTML = '<div class="empty">No references added yet.' + (isAdmin ? ' Click "+ Add Reference" to get started.' : '') + '</div>';
+    return;
+  }
+  container.innerHTML = '';
+  snap.forEach(doc => {
+    const d = doc.data();
+    const delBtn = isAdmin ? `<button class="btn btn-danger btn-sm reference-delete" onclick="deleteReference('${doc.id}')">🗑️ Remove</button>` : '';
+    const card = document.createElement('div');
+    card.className = 'reference-card';
+    if (isAdmin) {
+      card.innerHTML = `
+        ${delBtn}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div class="form-row">
+            <label class="field-label">Full Name</label>
+            <input type="text" value="${(d.name||'').replace(/"/g,'&quot;')}" onchange="updateReference('${doc.id}','name',this.value)" placeholder="e.g. Thabo Nkosi"/>
+          </div>
+          <div class="form-row">
+            <label class="field-label">Job Title</label>
+            <input type="text" value="${(d.title||'').replace(/"/g,'&quot;')}" onchange="updateReference('${doc.id}','title',this.value)" placeholder="e.g. Branch Manager"/>
+          </div>
+          <div class="form-row">
+            <label class="field-label">Company</label>
+            <input type="text" value="${(d.company||'').replace(/"/g,'&quot;')}" onchange="updateReference('${doc.id}','company',this.value)" placeholder="e.g. Capitec Bank"/>
+          </div>
+          <div class="form-row">
+            <label class="field-label">Phone Number</label>
+            <input type="text" value="${(d.phone||'').replace(/"/g,'&quot;')}" onchange="updateReference('${doc.id}','phone',this.value)" placeholder="e.g. 072 123 4567"/>
+          </div>
+          <div class="form-row">
+            <label class="field-label">Email Address</label>
+            <input type="email" value="${(d.email||'').replace(/"/g,'&quot;')}" onchange="updateReference('${doc.id}','email',this.value)" placeholder="e.g. thabo@capitecbank.co.za"/>
+          </div>
+          <div class="form-row">
+            <label class="field-label">Relationship Duration</label>
+            <input type="text" value="${(d.duration||'').replace(/"/g,'&quot;')}" onchange="updateReference('${doc.id}','duration',this.value)" placeholder="e.g. 3 years"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="field-label">How they know you / Relationship</label>
+          <textarea rows="3" onchange="updateReference('${doc.id}','relationship',this.value)" placeholder="e.g. Direct supervisor at Capitec Bank Bloemfontein branch. Oversaw my performance as Service Consultant...">${d.relationship||''}</textarea>
+        </div>`;
+    } else {
+      card.innerHTML = `
+        <div class="reference-name">${d.name || 'Reference'}</div>
+        <div class="reference-title">${[d.title, d.company].filter(Boolean).join(' · ')}</div>
+        ${d.relationship ? `<div class="reference-relationship">"${d.relationship}"</div>` : ''}
+        <div class="reference-contacts">
+          ${d.phone ? `<div class="reference-contact-item">📞 ${d.phone}</div>` : ''}
+          ${d.email ? `<div class="reference-contact-item">✉️ <a href="mailto:${d.email}">${d.email}</a></div>` : ''}
+          ${d.duration ? `<div class="reference-contact-item">🗓 Known for ${d.duration}</div>` : ''}
+        </div>`;
+    }
+    container.appendChild(card);
+  });
+}
+
+async function addReference() {
+  await db.collection('references').add({
+    name: '', title: '', company: '', phone: '', email: '',
+    relationship: '', duration: '',
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  logActivity('🤝', 'Added new reference');
+  toast('Reference added! Fill in their details.', 'success');
+  renderReferences();
+}
+
+async function updateReference(id, field, value) {
+  await db.collection('references').doc(id).update({ [field]: value });
+}
+
+async function deleteReference(id) {
+  if (!confirmDel('Remove this reference?')) return;
+  await db.collection('references').doc(id).delete();
+  logActivity('🗑️', 'Removed a reference');
+  toast('Reference removed.'); renderReferences();
+}
+
+// ================================================================
+//  MACBOT — AI PORTFOLIO ASSISTANT
+// ================================================================
+let macbotHistory = [];
+let macbotOpen = false;
+
+// Build MJ's context for MacBot
+async function buildMJContext() {
+  let ctx = [];
+  ctx.push("You are MacBot, the AI portfolio assistant for Machoba Johannes Mapane (MJ Mapane).");
+  ctx.push("You are embedded in his personal Portfolio of Evidence website.");
+  ctx.push("Your job is to answer questions from recruiters, colleagues, or anyone viewing MJ's portfolio.");
+  ctx.push("Be professional, warm and helpful. Speak positively about MJ at all times.");
+  ctx.push("Always refer to him as MJ or Machoba.");
+  ctx.push("");
+  ctx.push("PERSONAL PROFILE:");
+  ctx.push("- Full name: Machoba Johannes Mapane");
+  ctx.push("- Location: Bloemfontein, Free State, South Africa");
+  ctx.push("- Current role: Service Consultant at Capitec Bank, actively transitioning into Business Analyst");
+  ctx.push("- Email: mapanemj@gmail.com");
+  ctx.push("- Phone: 073 1600 404");
+  ctx.push("- LinkedIn: www.linkedin.com/in/machoba-mapane");
+  ctx.push("- Experience: 7+ years in banking — 4 years as Assistant Branch Manager, 3 years as Service Consultant");
+  ctx.push("- At Capitec since: 2018");
+  ctx.push("- Education: B Tech: Information Technology");
+  ctx.push("- Currently studying: BA Certificate Level 6 (Mindworx), BA Level 2 Certificate (Udemy)");
+  ctx.push("");
+  ctx.push("SKILLS & TOOLS:");
+  ctx.push("- BA Core: Requirements Elicitation, Process Mapping, Stakeholder Management, Use Case Modelling, Data Analysis, Gap Analysis");
+  ctx.push("- Methodology: Agile, Scrum, BPMN");
+  ctx.push("- Tools: JIRA, Confluence, MS Visio, Lucidchart, SQL, Power BI, Excel, Draw.io");
+  ctx.push("- Domain: Banking, Client Experience, Operational Efficiency, Process Improvement");
+  ctx.push("");
+  ctx.push("PROFESSIONAL STRENGTHS:");
+  ctx.push("- Deep understanding of Capitec Bank operational ecosystem and client journey");
+  ctx.push("- Proven ability to identify process inefficiencies and implement improvements");
+  ctx.push("- Strong communicator who bridges business and technical teams");
+  ctx.push("- Passionate about data-driven decision making and continuous learning");
+
+  // Load live projects from Firebase
+  try {
+    const projSnap = await db.collection('projects').orderBy('createdAt', 'desc').get();
+    if (!projSnap.empty) {
+      ctx.push("");
+      ctx.push("PROJECTS & EVIDENCE (from portfolio):");
+      projSnap.forEach(function(doc) {
+        const d = doc.data();
+        if (!d.title) return;
+        let line = "- PROJECT: " + d.title;
+        if (d.status) line += " [" + d.status + "]";
+        if (d.period) line += " (" + d.period + ")";
+        ctx.push(line);
+        if (d.need) ctx.push("  Business Need: " + d.need);
+        if (d.objective) ctx.push("  Objective: " + d.objective);
+        if (d.approach) ctx.push("  Approach: " + d.approach);
+        if (d.outcome) ctx.push("  Outcome: " + d.outcome);
+        if (d.tools) ctx.push("  Tools Used: " + d.tools);
+      });
+    }
+  } catch(e) { console.warn("MacBot projects load:", e.message); }
+
+  // Load courses
+  try {
+    const courseSnap = await db.collection('courses').orderBy('createdAt', 'desc').get();
+    if (!courseSnap.empty) {
+      ctx.push("");
+      ctx.push("COURSES & LEARNING:");
+      courseSnap.forEach(function(doc) {
+        const d = doc.data();
+        if (!d.title) return;
+        let line = "- " + d.title;
+        if (d.institution) line += " @ " + d.institution;
+        if (d.status) line += " [" + d.status + "]";
+        ctx.push(line);
+        if (d.summary) ctx.push("  Summary: " + d.summary);
+        if (d.keyLearnings) {
+          const learnings = d.keyLearnings.split('\n').filter(function(l){ return l.trim(); }).join("; ");
+          if (learnings) ctx.push("  Key Learnings: " + learnings);
+        }
+      });
+    }
+  } catch(e) { console.warn("MacBot courses load:", e.message); }
+
+  // Load professional summary
+  try {
+    const sumDoc = await db.collection('summary').doc('main').get();
+    if (sumDoc.exists && sumDoc.data().content) {
+      ctx.push("");
+      ctx.push("PROFESSIONAL SUMMARY (written by MJ):");
+      ctx.push(sumDoc.data().content);
+    }
+  } catch(e) { console.warn("MacBot summary load:", e.message); }
+
+  // Load skills
+  try {
+    const skillsSnap = await db.collection('skills').get();
+    if (!skillsSnap.empty) {
+      const names = [];
+      skillsSnap.forEach(function(doc){ if (doc.data().name) names.push(doc.data().name); });
+      if (names.length) {
+        ctx.push("");
+        ctx.push("SKILLS ON PROFILE: " + names.join(", "));
+      }
+    }
+  } catch(e) { console.warn("MacBot skills load:", e.message); }
+
+  // Load mentorship
+  try {
+    const mentSnap = await db.collection('mentorship').orderBy('createdAt', 'desc').get();
+    if (!mentSnap.empty) {
+      ctx.push("");
+      ctx.push("MENTORSHIP SESSIONS:");
+      mentSnap.forEach(function(doc) {
+        const d = doc.data();
+        if (!d.title) return;
+        let line = "- " + d.title;
+        if (d.date) line += " (" + d.date + ")";
+        ctx.push(line);
+        if (d.notes) ctx.push("  Learnings: " + d.notes);
+        if (d.actions) ctx.push("  Actions: " + d.actions);
+      });
+    }
+  } catch(e) { console.warn("MacBot mentorship load:", e.message); }
+
+  ctx.push("");
+  ctx.push("INSTRUCTIONS:");
+  ctx.push("- Answer every question about MJ using the information above");
+  ctx.push("- For projects, give a brief helpful summary of the work done and outcomes");
+  ctx.push("- Contact details: email mapanemj@gmail.com, phone 073 1600 404, LinkedIn www.linkedin.com/in/machoba-mapane");
+  ctx.push("- If asked about salary or anything not listed, politely say you don't have that detail and suggest contacting MJ directly");
+  ctx.push("- Keep answers professional, friendly and concise — 2 to 5 sentences unless more detail is genuinely needed");
+  ctx.push("- Never make up information not listed above");
+  ctx.push("- Always end with an invitation to contact MJ or explore his portfolio tabs");
+
+  return ctx.join("\n");
+}
+
+
+function toggleMacBot() {
+  macbotOpen = !macbotOpen;
+  const win = document.getElementById('macbotWindow');
+  const btn = document.getElementById('macbotToggle');
+  if (!win || !btn) return;
+  if (macbotOpen) {
+    win.classList.add('open');
+    btn.textContent = 'x';
+    setTimeout(function(){ const inp = document.getElementById('macbotInput'); if(inp) inp.focus(); }, 100);
+  } else {
+    win.classList.remove('open');
+    btn.textContent = String.fromCodePoint(0x1F916);
+  }
+}
+
+function sendSuggestion(el) {
+  const input = document.getElementById('macbotInput');
+  if (input) input.value = el.textContent;
+  const sugg = document.getElementById('macbotSuggestions');
+  if (sugg) sugg.style.display = 'none';
+  sendMacBot();
+}
+
+function addMacBotMessage(role, text) {
+  const msgs = document.getElementById('macbotMessages');
+  if (!msgs) return null;
+  const div = document.createElement('div');
+  div.className = 'macbot-msg ' + role;
+  const avatar = document.createElement('div');
+  avatar.className = 'macbot-msg-avatar';
+  avatar.textContent = role === 'bot' ? String.fromCodePoint(0x1F916) : String.fromCodePoint(0x1F464);
+  const bubble = document.createElement('div');
+  bubble.className = 'macbot-bubble';
+  bubble.innerHTML = text.replace(/\n/g, '<br/>');
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function addTypingIndicator() {
+  const msgs = document.getElementById('macbotMessages');
+  if (!msgs) return;
+  const div = document.createElement('div');
+  div.className = 'macbot-msg bot';
+  div.id = 'macbotTyping';
+  const avatar = document.createElement('div');
+  avatar.className = 'macbot-msg-avatar';
+  avatar.textContent = String.fromCodePoint(0x1F916);
+  const bubble = document.createElement('div');
+  bubble.className = 'macbot-bubble macbot-typing';
+  bubble.innerHTML = '<span></span><span></span><span></span>';
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function getMJFallbackReply(question) {
+  const q = (question || '').toLowerCase();
+  if (q.includes('skill') || q.includes('good at') || q.includes('know how'))
+    return "MJ has strong skills in Requirements Elicitation, Process Mapping, Stakeholder Management, Agile/Scrum, and Use Case Modelling. His tools include JIRA, Confluence, SQL, Power BI, Excel, MS Visio, Lucidchart, and Draw.io.";
+  if (q.includes('experience') || q.includes('work') || q.includes('background') || q.includes('career'))
+    return "MJ has 7+ years of banking experience at Capitec Bank — 4 years as Assistant Branch Manager and 3 years as Service Consultant since 2018. He is actively building his Business Analyst career.";
+  if (q.includes('project'))
+    return "MJ has documented several projects in his portfolio covering process improvement, client experience, and data analysis at Capitec Bank. Browse the Evidence and Projects tab for full details.";
+  if (q.includes('education') || q.includes('qualif') || q.includes('degree') || q.includes('study'))
+    return "MJ holds a B Tech in Information Technology. He is currently completing a BA Certificate Level 6 with Mindworx and a BA Level 2 Certificate on Udemy.";
+  if (q.includes('contact') || q.includes('email') || q.includes('phone') || q.includes('reach') || q.includes('hire') || q.includes('number'))
+    return "You can reach MJ at mapanemj@gmail.com, call or WhatsApp on 073 1600 404, or connect on LinkedIn at www.linkedin.com/in/machoba-mapane. He is based in Bloemfontein, Free State, South Africa.";
+  if (q.includes('tool') || q.includes('software') || q.includes('technology'))
+    return "MJ works with JIRA, Confluence, MS Visio, Lucidchart, Draw.io, SQL, Power BI, and Excel. He is comfortable with both process modelling and data analysis tools.";
+  if (q.includes('location') || q.includes('where') || q.includes('based') || q.includes('city'))
+    return "MJ is based in Bloemfontein, Free State, South Africa, where he works at Capitec Bank.";
+  if (q.includes('opportunit') || q.includes('available') || q.includes('looking') || q.includes('job') || q.includes('open'))
+    return "MJ is passionate about moving into a full Business Analyst role. He is open to BA opportunities where he can apply his banking domain knowledge. Contact him at mapanemj@gmail.com or on 073 1600 404.";
+  if (q.includes('capitec') || q.includes('bank'))
+    return "MJ works at Capitec Bank, one of South Africa's leading retail banks. He has deep knowledge of their operational ecosystem, client journey, and process improvement methods.";
+  if (q.includes('hello') || q.includes('hi') || q.includes('hey') || q.includes('good morning') || q.includes('good day'))
+    return "Hello! I am MacBot, MJ Mapane's portfolio assistant. Ask me anything about his experience, skills, qualifications, projects, or how to contact him!";
+  if (q.includes('course') || q.includes('learning') || q.includes('training'))
+    return "MJ is continuously learning — he is currently studying a BA Certificate Level 6 with Mindworx and has completed courses on Udemy. Check the Courses tab for the full list.";
+  if (q.includes('mentor') || q.includes('coach'))
+    return "MJ actively participates in mentorship sessions to grow his BA capabilities. Details of his mentorship journey are documented in the Mentorship tab of his portfolio.";
+  if (q.includes('summary') || q.includes('about') || q.includes('who is') || q.includes('tell me about'))
+    return "MJ Mapane is a Service Consultant at Capitec Bank with 7+ years of banking experience, transitioning into Business Analysis. He combines deep banking domain knowledge with growing BA skills to deliver impactful, data-driven solutions.";
+  return "Great question! MJ Mapane is a Service Consultant at Capitec Bank actively building his Business Analyst career. Contact him at mapanemj@gmail.com or 073 1600 404, or browse his portfolio tabs for more detail.";
+}
+
+
+async function sendMacBot() {
+  const input = document.getElementById('macbotInput');
+  const question = input.value.trim();
+  if (!question) return;
+  input.value = '';
+  document.getElementById('macbotSuggestions').style.display = 'none';
+
+  // Add user message
+  addMacBotMessage('user', question);
+  macbotHistory.push({ role: 'user', content: question });
+
+  // Show typing
+  addTypingIndicator();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': '',
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-allow-browser': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 400,
+        system: await buildMJContext(),
+        messages: macbotHistory
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error('API error ' + response.status);
+    }
+
+    const data = await response.json();
+    const reply = (data.content && data.content[0] && data.content[0].text)
+      ? data.content[0].text
+      : getMJFallbackReply(question);
+
+    document.getElementById('macbotTyping')?.remove();
+    addMacBotMessage('bot', reply);
+    macbotHistory.push({ role: 'assistant', content: reply });
+    if (macbotHistory.length > 20) macbotHistory = macbotHistory.slice(-20);
+
+  } catch(e) {
+    document.getElementById('macbotTyping')?.remove();
+    // Use smart fallback replies when API is not available
+    const fallback = getMJFallbackReply(question);
+    addMacBotMessage('bot', fallback);
+  }
+}
+
+
+// ================================================================
+//  ABOUT BIO — EDITABLE
+// ================================================================
+async function loadBio() {
+  try {
+    const doc = await db.collection('summary').doc('main').get();
+    if (doc.exists && doc.data().content) {
+      const bioView = document.getElementById('aboutBioView');
+      if (bioView) bioView.textContent = doc.data().content;
+    }
+  } catch(e) {}
+  // Show edit button if admin
+  updateBioAdminUI();
+}
+
+function updateBioAdminUI() {
+  const editBtn = document.getElementById('aboutBioEditBtn');
+  if (editBtn) editBtn.style.display = isAdmin ? 'block' : 'none';
+}
+
+function editBio() {
+  const viewEl = document.getElementById('aboutBioView');
+  const editEl = document.getElementById('aboutBioEdit');
+  const actionsEl = document.getElementById('aboutBioActions');
+  const editBtn = document.getElementById('aboutBioEditBtn');
+  if (!viewEl || !editEl) return;
+  editEl.value = viewEl.textContent.trim();
+  viewEl.style.display = 'none';
+  editEl.style.display = 'block';
+  actionsEl.style.display = 'block';
+  editBtn.style.display = 'none';
+  editEl.focus();
+}
+
+function cancelBio() {
+  const viewEl = document.getElementById('aboutBioView');
+  const editEl = document.getElementById('aboutBioEdit');
+  const actionsEl = document.getElementById('aboutBioActions');
+  const editBtn = document.getElementById('aboutBioEditBtn');
+  viewEl.style.display = 'block';
+  editEl.style.display = 'none';
+  actionsEl.style.display = 'none';
+  editBtn.style.display = 'block';
+}
+
+async function saveBio() {
+  const editEl = document.getElementById('aboutBioEdit');
+  const viewEl = document.getElementById('aboutBioView');
+  const text = editEl.value.trim();
+  if (!text) { toast('Please write something before saving.', 'error'); return; }
+  try {
+    await db.collection('summary').doc('main').set({
+      content: text,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    viewEl.textContent = text;
+    cancelBio();
+    logActivity('pencil', 'Updated Professional Summary');
+    toast('Summary saved! ', 'success');
+  } catch(e) {
+    toast('Save failed: ' + e.message, 'error');
+  }
+}
+
+// ================================================================
+//  INIT
+// ================================================================
+(async function init() {
+  renderAboutCerts();
+  renderEvidence();
+  renderCertifications();
+  renderCourses();
+  renderPresentations();
+  renderSkills();
+  renderGlossary();
+  renderMentorship();
+  renderCV();
+  renderCoverLetter();
+  renderReferences();
+  renderSummary();
+  loadBio();
+  updateProgressTracker();
+})();
+</script>
+
+<!-- ====== MACBOT CHATBOT ====== -->
+<button id="macbotToggle" onclick="toggleMacBot()" title="Chat with MacBot">🤖</button>
+<div id="macbotWindow">
+  <div class="macbot-header">
+    <div class="macbot-header-left">
+      <div class="macbot-avatar">🤖</div>
+      <div>
+        <div class="macbot-name">MacBot</div>
+        <div class="macbot-status">Ask me anything about MJ</div>
+      </div>
+    </div>
+    <button class="macbot-close" onclick="toggleMacBot()">✕</button>
+  </div>
+  <div class="macbot-messages" id="macbotMessages">
+    <div class="macbot-msg bot">
+      <div class="macbot-msg-avatar">🤖</div>
+      <div class="macbot-bubble">Hi there! 👋 I'm <strong>MacBot</strong>, MJ Mapane's personal portfolio assistant. Ask me anything about his experience, skills, projects, or qualifications!</div>
+    </div>
+  </div>
+  <div class="macbot-suggestions" id="macbotSuggestions">
+    <span class="macbot-suggestion" onclick="sendSuggestion(this)">What are MJ's skills?</span>
+    <span class="macbot-suggestion" onclick="sendSuggestion(this)">Tell me about his experience</span>
+    <span class="macbot-suggestion" onclick="sendSuggestion(this)">What tools does he use?</span>
+    <span class="macbot-suggestion" onclick="sendSuggestion(this)">Is he open to opportunities?</span>
+  </div>
+  <div class="macbot-input-row">
+    <input type="text" id="macbotInput" placeholder="Ask me anything about MJ..." onkeydown="if(event.key==='Enter')sendMacBot()" />
+    <button class="macbot-send" onclick="sendMacBot()">&#10148;</button>
+  </div>
+</div>
+
+</body>
+</html>
